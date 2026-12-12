@@ -13,7 +13,7 @@
         <div>
             <div class="arab">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
             <h1>Tumbuh berakhlak, dekat dengan Al-Qur'an</h1>
-            <p class="lead">{{ config('tpaq.nama') }} membina santri dari SD kelas 1 sampai dewasa di {{ config('tpaq.lokasi') }}. Belajar setiap Senin sampai Jumat, mulai pukul 16.50 WITA.</p>
+            <p class="lead">{{ config('tpaq.nama') }} membina santri dari SD kelas 1 sampai dewasa di {{ config('tpaq.lokasi') }}. Belajar setiap Senin sampai Jumat, ba'da Maghrib hingga Isya.</p>
             <div class="aksi">
                 <a class="tombol emas besar" href="{{ route('daftar') }}">Daftar sekarang <x-ikon n="panah" u="18" /></a>
                 <a class="tombol transparan besar" href="#program">Lihat program</a>
@@ -26,7 +26,7 @@
 
 @section('isi')
 <div class="info-cepat">
-    <div class="info-item"><span class="lingkar"><x-ikon n="jam" /></span><div><strong>Mulai 16.50 WITA</strong><span>Senin sampai Jumat</span></div></div>
+    <div class="info-item"><span class="lingkar"><x-ikon n="jam" /></span><div><strong>Ba'da Maghrib hingga Isya</strong><span>Senin sampai Jumat, datang 16.50 WITA</span></div></div>
     <div class="info-item"><span class="lingkar"><x-ikon n="pengguna" /></span><div><strong>SD kelas 1 sampai dewasa</strong><span>Kelompok sesuai usia</span></div></div>
     <div class="info-item"><span class="lingkar"><x-ikon n="dompet" /></span><div><strong>{{ $F::rupiah(config('tpaq.nominal_spp')) }} per bulan</strong><span>Dibayar paling lambat tanggal {{ config('tpaq.batas_bayar_spp') }}</span></div></div>
 </div>
@@ -60,8 +60,8 @@
     </div>
     <div class="jadwal">
         <div>
-            <strong style="font-size:1.1rem;color:var(--hijau-gelap)">Mulai pukul 16.50 WITA</strong>
-            <p class="abu" style="margin:4px 0 12px">{{ config('tpaq.jadwal_rinci') }} Santri hadir paling lambat 5 menit sebelum pelajaran dimulai.</p>
+            <strong style="font-size:1.1rem;color:var(--hijau-gelap)">Ba'da Maghrib hingga Isya</strong>
+            <p class="abu" style="margin:4px 0 12px">{{ config('tpaq.jadwal_rinci') }} Santri shalat Maghrib berjamaah bersama.</p>
             <div class="hari">
                 @foreach(['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'] as $h)<span>{{ $h }}</span>@endforeach
                 <span class="libur">Sabtu</span><span class="libur">Ahad</span>

@@ -10,8 +10,8 @@ return [
         "Pembinaan Baca Tulis Al-Qur'an",
     ],
 
-    'jadwal' => 'Senin sampai Jumat, mulai pukul 16.50 WITA',
-    'jadwal_rinci' => "Belajar sore dimulai pukul 16.50 WITA. Belajar membaca Al-Qur'an dimulai setelah shalat Maghrib.",
+    'jadwal' => "Senin sampai Jumat, ba'da Maghrib hingga Isya",
+    'jadwal_rinci' => "Santri datang pukul 16.50 WITA. Belajar ba'da Maghrib hingga Isya.",
     'lokasi' => 'Masjid Al-Hijrah, Baruga, Kendari',
 
     // SPP dibayar paling lambat tanggal ini setiap bulan.

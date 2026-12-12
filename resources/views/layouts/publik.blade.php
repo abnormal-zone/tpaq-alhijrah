@@ -54,7 +54,7 @@
             </div>
             <div>
                 <strong>Jadwal</strong>
-                <p style="margin-top:6px">{{ config('tpaq.jadwal') }}.<br>Mengaji Al-Qur'an setelah Maghrib.<br>{{ config('tpaq.jenjang') }}.</p>
+                <p style="margin-top:6px">{{ config('tpaq.jadwal') }}.<br>Santri datang pukul 16.50 WITA.<br>{{ config('tpaq.jenjang') }}.</p>
             </div>
             <div>
                 <strong>Tautan</strong>

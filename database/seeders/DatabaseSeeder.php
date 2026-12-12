@@ -40,7 +40,7 @@ class DatabaseSeeder extends Seeder
 
 ## Waktu belajar
 
-Senin sampai Jumat. Belajar sore dimulai pukul 16.50 WITA, dan belajar membaca Al-Qur'an dimulai setelah shalat Maghrib.
+Senin sampai Jumat, ba'da Maghrib hingga Isya. Santri datang pukul 16.50 WITA.
 
 ## Biaya
 
@@ -62,7 +62,7 @@ SD kelas 1 sampai dewasa.
 
 **Kapan kegiatannya?**
 
-Senin sampai Jumat. Belajar sore dimulai pukul 16.50 WITA, dan belajar membaca Al-Qur'an setelah shalat Maghrib.
+Senin sampai Jumat, ba'da Maghrib hingga Isya. Santri datang pukul 16.50 WITA.
 
 **Berapa SPP-nya?**
 
@@ -86,7 +86,7 @@ MD],
 ## Hal masuk
 
 1. Santri hadir di TPAQ paling lambat 5 menit sebelum pelajaran dimulai.
-2. Belajar sore dimulai pukul 16.50 WITA, dan belajar membaca Al-Qur'an dimulai setelah shalat Maghrib.
+2. Santri datang pukul 16.50 WITA. Belajar dimulai ba'da Maghrib hingga Isya.
 3. Santri yang tidak masuk harus memberi tahu pengurus TPAQ.
 4. Santri tidak boleh meninggalkan TPAQ selama jam pelajaran berlangsung.
 5. Santri yang sudah diperingatkan tetapi masih melanggar tata tertib akan diberi sanksi.
