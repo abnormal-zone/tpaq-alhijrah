@@ -3,7 +3,7 @@
 
 @section('isi')
 <div class="kepala-halaman">
-    <div><h1>SPP</h1><p>Pilih santri untuk mencatat pembayaran.</p></div>
+    <div><h1>SPP</h1><p>Pilih santri untuk mencatat pembayaran. Batas bayar tanggal {{ config('tpaq.batas_bayar_spp') }} setiap bulan.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
         <a class="tombol sekunder kecil" href="{{ route('spp.tunggakan') }}"><x-ikon n="peringatan" u="16" /> Tunggakan</a>
         <a class="tombol sekunder kecil" href="{{ route('spp.laporan') }}"><x-ikon n="grafik" u="16" /> Laporan</a>

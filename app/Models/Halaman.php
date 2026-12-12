@@ -17,6 +17,7 @@ class Halaman extends Model
         'pendaftaran' => 'Pendaftaran',
         'kontak' => 'Kontak',
         'faq' => 'Pertanyaan Umum (FAQ)',
+        'tata-tertib' => 'Tata Tertib Santri',
     ];
 
     public static function ambil(string $slug): self

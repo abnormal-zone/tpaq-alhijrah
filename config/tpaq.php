@@ -10,7 +10,12 @@ return [
         "Pembinaan Baca Tulis Al-Qur'an",
     ],
 
-    'jadwal' => "Senin sampai Jumat, ba'da Maghrib hingga Isya",
+    'jadwal' => 'Senin sampai Jumat, mulai pukul 16.50 WITA',
+    'jadwal_rinci' => "Belajar sore dimulai pukul 16.50 WITA. Belajar membaca Al-Qur'an dimulai setelah shalat Maghrib.",
+    'lokasi' => 'Masjid Al-Hijrah, Baruga, Kendari',
+
+    // SPP dibayar paling lambat tanggal ini setiap bulan.
+    'batas_bayar_spp' => 28,
     'jenjang' => 'SD kelas 1 sampai dewasa',
 
     // Nominal SPP per bulan dalam rupiah.

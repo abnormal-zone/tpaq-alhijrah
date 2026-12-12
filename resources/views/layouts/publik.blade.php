@@ -50,15 +50,18 @@
             <div>
                 <div class="merek" style="margin-bottom:10px"><img src="/logo-128.png" alt="" width="40" height="40"><span>TPAQ Al-Hijrah</span></div>
                 <p>{{ config('tpaq.nama') }}. Membina akhlak dan kecintaan pada Al-Qur'an sejak dini.</p>
+                <p><x-ikon n="lokasi" u="16" /> {{ config('tpaq.lokasi') }}</p>
             </div>
             <div>
                 <strong>Jadwal</strong>
-                <p style="margin-top:6px">{{ config('tpaq.jadwal') }}.<br>{{ config('tpaq.jenjang') }}.</p>
+                <p style="margin-top:6px">{{ config('tpaq.jadwal') }}.<br>Mengaji Al-Qur'an setelah Maghrib.<br>{{ config('tpaq.jenjang') }}.</p>
             </div>
             <div>
                 <strong>Tautan</strong>
                 <ul style="margin-top:6px">
                     <li><a href="{{ route('pendaftaran') }}">Cara mendaftar</a></li>
+                    <li><a href="/berkas/formulir-pendaftaran-tpaq-al-hijrah.docx" download>Unduh formulir</a></li>
+                    <li><a href="{{ route('tata-tertib') }}">Tata tertib santri</a></li>
                     <li><a href="{{ route('pengumuman') }}">Pengumuman</a></li>
                     <li><a href="{{ route('kontak') }}">Kontak dan FAQ</a></li>
                 </ul>

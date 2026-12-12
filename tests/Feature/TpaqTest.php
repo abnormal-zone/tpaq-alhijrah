@@ -41,9 +41,12 @@ class TpaqTest extends TestCase
     public function test_halaman_publik_terbuka(): void
     {
         $this->seed();
-        foreach (['/', '/tentang', '/pendaftaran', '/pengumuman', '/kontak', '/masuk'] as $url) {
+        foreach (['/', '/tentang', '/pendaftaran', '/pengumuman', '/kontak', '/masuk', '/tata-tertib'] as $url) {
             $this->get($url)->assertOk();
         }
+        $this->get('/tata-tertib')->assertSee('langsung dikeluarkan');
+        $this->get('/pendaftaran')->assertSee('formulir-pendaftaran-tpaq-al-hijrah.docx')->assertSee('fotokopi akte kelahiran');
+        $this->assertFileExists(public_path('berkas/formulir-pendaftaran-tpaq-al-hijrah.docx'));
     }
 
     public function test_login_dan_batas_percobaan(): void

@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublikController::class, 'beranda'])->name('beranda');
 Route::get('/tentang', [PublikController::class, 'halaman'])->defaults('slug', 'tentang')->name('tentang');
 Route::get('/pendaftaran', [PublikController::class, 'halaman'])->defaults('slug', 'pendaftaran')->name('pendaftaran');
+Route::get('/tata-tertib', [PublikController::class, 'halaman'])->defaults('slug', 'tata-tertib')->name('tata-tertib');
 Route::get('/kontak', [PublikController::class, 'kontak'])->name('kontak');
 Route::get('/pengumuman', [PublikController::class, 'pengumuman'])->name('pengumuman');
 Route::get('/pengumuman/{pengumuman}', [PublikController::class, 'pengumumanDetail'])->name('pengumuman.detail');
