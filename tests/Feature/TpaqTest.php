@@ -415,4 +415,56 @@ class TpaqTest extends TestCase
         $this->actingAs($admin)->post('/admin/pendaftar/'.$p->id.'/terima', ['tanggal_masuk' => '2027-01-01'])->assertStatus(409);
         $this->assertSame(1, Santri::count());
     }
+
+    public function test_perkembangan_dan_pesan_wa_ke_orang_tua(): void
+    {
+        $ustadz = $this->user(['is_ustadz' => true]);
+        $lain = $this->user(['is_ustadz' => true]);
+        $admin = $this->user(['is_admin' => true]);
+        $k = Kelompok::create(['nama' => 'Kelompok B', 'program' => 'x', 'ustadz_id' => $ustadz->id]);
+        $s1 = $this->santri($k, ['nama' => 'Ahmad', 'nama_ayah' => 'Budi', 'wa_wali' => '0812-3456-7890']);
+        $s2 = $this->santri($k, ['nama' => 'Zaid', 'wa_wali' => null]);
+        $tgl = today()->toDateString();
+
+        // Ustadz mengisi perkembangan kelompoknya sendiri saja.
+        $this->actingAs($lain)->get("/perkembangan/kelompok/{$k->id}")->assertForbidden();
+        $this->actingAs($ustadz)->post("/perkembangan/kelompok/{$k->id}", ['tanggal' => $tgl, 'p' => [
+            $s1->id => ['bacaan' => 'Iqro 3 hal. 12', 'hafalan' => 'An-Nas', 'catatan' => 'Lancar'],
+            $s2->id => ['bacaan' => '', 'hafalan' => '', 'catatan' => ''],
+        ]])->assertRedirect();
+        $this->assertSame(1, \App\Models\Perkembangan::count());
+        $this->actingAs($ustadz)->post("/absensi/kelompok/{$k->id}", ['tanggal' => $tgl, 'status' => [$s1->id => 'H', $s2->id => 'A']]);
+
+        // Hanya admin yang membuat pesan.
+        $this->actingAs($ustadz)->get('/admin/pesan')->assertForbidden();
+        $this->actingAs($admin)->get('/admin/pesan/buat?jenis=laporan')->assertOk()->assertSee('{bacaan}');
+        $this->actingAs($admin)->post('/admin/pesan', [
+            'judul' => 'Laporan', 'jenis' => 'laporan', 'sasaran' => 'kelompok:'.$k->id, 'bulan' => today()->format('Y-m'),
+            'templat' => \App\Services\PesanWali::templatBawaan('laporan'),
+        ])->assertRedirect();
+        $pesan = \App\Models\PesanWa::firstOrFail();
+        $r1 = $pesan->penerima()->where('santri_id', $s1->id)->first();
+        $r2 = $pesan->penerima()->where('santri_id', $s2->id)->first();
+        $this->assertSame('6281234567890', $r1->nomor);
+        $this->assertNull($r2->nomor);
+        foreach (['Bapak/Ibu Budi', '*Ahmad* (Kelompok B)', 'hadir 1, izin 0', 'Bacaan: Iqro 3 hal. 12', 'Hafalan: An-Nas', 'Catatan ustadz: Lancar'] as $teks) {
+            $this->assertStringContainsString($teks, $r1->isi);
+        }
+        $this->assertStringContainsString('alpa 1', $r2->isi);
+        $this->assertStringContainsString('Bapak/Ibu,', $r2->isi);
+        $this->assertStringStartsWith('https://wa.me/6281234567890?text=', $r1->tautanWa());
+
+        $this->actingAs($admin)->get('/admin/pesan/'.$pesan->id)->assertOk()->assertSeeText('0 dari 2 terkirim')->assertSee('Belum ada nomor WA');
+        $this->actingAs($admin)->postJson('/admin/pesan/'.$pesan->id.'/penerima/'.$r1->id, ['terkirim' => true])->assertJson(['terkirim' => 1]);
+        $this->assertNotNull($r1->fresh()->dikirim_pada);
+        $this->actingAs($admin)->get('/admin/pesan')->assertSee('1/2 terkirim');
+
+        // Pengingat SPP hanya ke yang menunggak.
+        \App\Models\Tagihan::create(['santri_id' => $s1->id, 'bulan' => '2026-11', 'nominal' => 100000, 'status' => 'belum']);
+        $this->actingAs($admin)->post('/admin/pesan', ['judul' => 'SPP', 'jenis' => 'tunggakan', 'sasaran' => 'menunggak', 'templat' => 'Tunggakan {nama}: {tunggakan}']);
+        $spp = \App\Models\PesanWa::where('jenis', 'tunggakan')->firstOrFail();
+        $this->assertSame(['Tunggakan Ahmad: November 2026 (total Rp100.000)'], $spp->penerima->pluck('isi')->all());
+
+        $this->actingAs($admin)->get('/admin/santri/'.$s1->id)->assertSee('Iqro 3 hal. 12');
+    }
 }

@@ -74,6 +74,7 @@ class SantriController extends Controller
         return view('admin.santri.show', [
             'santri' => $santri,
             'daftarKelompok' => Kelompok::aktif()->orderBy('nama')->get(),
+            'perkembangan' => \App\Models\Perkembangan::where('santri_id', $santri->id)->orderByDesc('tanggal')->limit(8)->get(),
         ]);
     }
 

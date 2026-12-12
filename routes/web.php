@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\HalamanController;
 use App\Http\Controllers\Admin\KelompokController;
 use App\Http\Controllers\Admin\LiburController;
 use App\Http\Controllers\Admin\PendaftarController;
+use App\Http\Controllers\Admin\PesanWaController;
+use App\Http\Controllers\PerkembanganController;
 use App\Http\Controllers\Admin\PengumumanController;
 use App\Http\Controllers\Admin\ImporSantriController;
 use App\Http\Controllers\Admin\SantriController;
@@ -57,6 +59,13 @@ Route::middleware(['auth', 'peran:admin,ustadz,bendahara'])->group(function () {
         Route::get('/rekap/santri/{santri}', [AbsensiController::class, 'rekapSantri'])->name('rekap.santri');
     });
 
+    // Perkembangan belajar: ustadz (kelompok sendiri) dan admin
+    Route::middleware('peran:admin,ustadz')->prefix('perkembangan')->name('perkembangan.')->group(function () {
+        Route::get('/', [PerkembanganController::class, 'index'])->name('index');
+        Route::get('/kelompok/{kelompok}', [PerkembanganController::class, 'form'])->name('form');
+        Route::post('/kelompok/{kelompok}', [PerkembanganController::class, 'simpan'])->name('simpan');
+    });
+
     // SPP: bendahara dan admin
     Route::middleware('peran:admin,bendahara')->prefix('spp')->name('spp.')->group(function () {
         Route::get('/', [SppController::class, 'index'])->name('index');
@@ -74,6 +83,12 @@ Route::middleware(['auth', 'peran:admin,ustadz,bendahara'])->group(function () {
 
     // Admin
     Route::middleware('peran:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('pesan', [PesanWaController::class, 'index'])->name('pesan.index');
+        Route::get('pesan/buat', [PesanWaController::class, 'create'])->name('pesan.create');
+        Route::post('pesan', [PesanWaController::class, 'store'])->name('pesan.store');
+        Route::get('pesan/{pesan}', [PesanWaController::class, 'show'])->name('pesan.show');
+        Route::delete('pesan/{pesan}', [PesanWaController::class, 'destroy'])->name('pesan.destroy');
+        Route::post('pesan/{pesan}/penerima/{penerima}', [PesanWaController::class, 'tandai'])->name('pesan.tandai');
         Route::get('pendaftar', [PendaftarController::class, 'index'])->name('pendaftar.index');
         Route::get('pendaftar/{pendaftar}', [PendaftarController::class, 'show'])->name('pendaftar.show');
         Route::get('pendaftar/{pendaftar}/foto', [PendaftarController::class, 'foto'])->name('pendaftar.foto');

@@ -95,5 +95,14 @@
     </tbody>
 </table>
 </div>
+<div class="kartu tabel">
+    <div class="kartu-judul" style="padding:14px 16px 0"><h3>Perkembangan belajar</h3></div>
+    @forelse($perkembangan as $pk)
+        <div class="baris-daftar"><div class="isi"><strong>{{ \App\Support\Format::tanggal($pk->tanggal) }}</strong>
+            <span>{{ collect([$pk->bacaan ? 'Bacaan: '.$pk->bacaan : null, $pk->hafalan ? 'Hafalan: '.$pk->hafalan : null, $pk->catatan])->filter()->implode(' · ') }}</span></div></div>
+    @empty
+        <div class="kosong" style="padding:18px">Belum ada catatan perkembangan. Ustadz mengisinya di menu Perkembangan.</div>
+    @endforelse
+</div>
 <p class="kecil"><a href="{{ route('admin.audit.index', ['model' => 'Santri', 'id' => $santri->id]) }}">Lihat riwayat perubahan data</a></p>
 @endsection

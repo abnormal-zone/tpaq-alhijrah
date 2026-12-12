@@ -9,7 +9,7 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/logo-64.png" type="image/png">
     <link rel="apple-touch-icon" href="/logo-192.png">
-    <link rel="stylesheet" href="/css/app.css?v=4">
+    <link rel="stylesheet" href="/css/app.css?v=6">
 </head>
 <body class="app">
 @php
@@ -20,12 +20,14 @@
     $menu[] = ['dasbor', 'Dasbor', 'rumah', $r === 'dasbor', null];
     if ($u->punyaPeran('admin', 'ustadz')) $menu[] = ['absensi.index', 'Absensi', 'centang-kotak', str_starts_with($r, 'absensi.'), null];
     if ($u->punyaPeran('admin', 'bendahara')) $menu[] = ['spp.index', 'SPP', 'dompet', str_starts_with($r, 'spp.'), null];
+    if ($u->punyaPeran('admin', 'ustadz')) $menu[] = ['perkembangan.index', 'Perkembangan', 'buku', str_starts_with($r, 'perkembangan.'), null];
     if ($u->is_admin) {
         $menu[] = ['admin.santri.index', 'Santri', 'pengguna', str_starts_with($r, 'admin.santri'), 'Kelola'];
         $baru = \App\Models\Pendaftar::where('status', 'baru')->count();
         $menu[] = ['admin.pendaftar.index', 'Pendaftar'.($baru ? ' ('.$baru.')' : ''), 'dokumen', str_starts_with($r, 'admin.pendaftar'), 'Kelola'];
         $menu[] = ['admin.kelompok.index', 'Kelompok', 'kelompok', str_starts_with($r, 'admin.kelompok'), 'Kelola'];
         $menu[] = ['admin.pengumuman.index', 'Pengumuman', 'toa', str_starts_with($r, 'admin.pengumuman'), 'Kelola'];
+        $menu[] = ['admin.pesan.index', 'Pesan WhatsApp', 'telepon', str_starts_with($r, 'admin.pesan'), 'Kelola'];
         $menu[] = ['admin.halaman.index', 'Halaman situs', 'dokumen', str_starts_with($r, 'admin.halaman'), 'Pengaturan'];
         $menu[] = ['admin.libur.index', 'Bulan libur', 'libur', str_starts_with($r, 'admin.libur'), 'Pengaturan'];
         $menu[] = ['admin.user.index', 'Akun', 'kunci', str_starts_with($r, 'admin.user'), 'Pengaturan'];
