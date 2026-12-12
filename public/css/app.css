@@ -375,3 +375,12 @@ details > summary { cursor: pointer; font-weight: 650; }
 .kalender-hadir .hr.izin, .kalender-hadir .hr.sakit { background: var(--kuning-muda); border-color: #f1dc9c; color: #6b4f00; }
 .kalender-hadir .hr.alpa { background: var(--merah-muda); border-color: #f3c4bf; color: var(--merah); }
 .kalender-hadir .hr.tk { border-style: dashed; border-color: #e7a59e; }
+
+/* Rekap gaji */
+.gaji-kartu { padding: 14px 16px; margin-bottom: 10px; }
+.gaji-kartu.lunas { border-color: #bfe0d2; }
+.gaji-atas { display: flex; gap: 10px; align-items: center; }
+.gaji-total { font-weight: 800; color: var(--hijau-gelap); font-size: 1.05rem; white-space: nowrap; }
+.gaji-isian { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.gaji-isian label { font-size: .75rem; color: var(--abu); font-weight: 600; margin: 0; }
+.gaji-isian input { margin-top: 3px; padding-left: 8px; padding-right: 6px; }

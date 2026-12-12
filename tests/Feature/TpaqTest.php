@@ -507,4 +507,47 @@ class TpaqTest extends TestCase
         $this->actingAs($admin)->get('/admin/kehadiran-ustadz?bulan=2026-12')->assertSee('Izin 1');
         $this->actingAs($u)->get('/admin/kehadiran-ustadz')->assertForbidden();
     }
+
+    public function test_rekap_gaji_per_kehadiran(): void
+    {
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-20 10:00:00'));
+        $admin = $this->user(['is_admin' => true]);
+        $a = $this->user(['is_ustadz' => true, 'nama' => 'Ustadz Ali', 'honor_per_hadir' => 25000]);
+        $b = $this->user(['is_ustadz' => true, 'nama' => 'Ustadzah Siti']);
+        foreach (['2026-12-01', '2026-12-02', '2026-12-03'] as $t) {
+            \App\Models\KehadiranUstadz::create(['user_id' => $a->id, 'tanggal' => $t, 'status' => 'hadir']);
+        }
+        \App\Models\KehadiranUstadz::create(['user_id' => $a->id, 'tanggal' => '2026-12-04', 'status' => 'izin']);
+        \App\Models\KehadiranUstadz::create(['user_id' => $b->id, 'tanggal' => '2026-12-01', 'status' => 'hadir']);
+
+        $this->actingAs($a)->get('/admin/gaji')->assertForbidden();
+        $this->actingAs($admin)->get('/admin/gaji?bulan=2026-12')->assertOk()->assertSee('3 hadir × Rp25.000 = Rp75.000');
+
+        $this->actingAs($admin)->post('/admin/gaji/2026-12', ['g' => [
+            $a->id => ['honor_per_hadir' => 25000, 'tambahan' => 50000, 'potongan' => 10000, 'catatan' => 'Transport kegiatan'],
+            $b->id => ['honor_per_hadir' => 30000],
+        ]])->assertSessionHasNoErrors();
+        $this->assertSame(30000, $b->fresh()->honor_per_hadir);
+        $rekap = \App\Models\Gaji::rekap('2026-12')->keyBy('user_id');
+        $this->assertSame([115000, 30000], [$rekap[$a->id]->total, $rekap[$b->id]->total]);
+
+        // Belum dikunci: tidak bisa ditandai dibayar.
+        $this->actingAs($admin)->post('/admin/gaji/bayar/'.$rekap[$a->id]->id)->assertStatus(409);
+
+        $this->actingAs($admin)->post('/admin/gaji/2026-12/kunci')->assertRedirect();
+        // Setelah dikunci, koreksi kehadiran dan perubahan honor tidak mengubah rekap.
+        \App\Models\KehadiranUstadz::create(['user_id' => $a->id, 'tanggal' => '2026-12-07', 'status' => 'hadir']);
+        $a->update(['honor_per_hadir' => 99000]);
+        $this->assertSame(115000, \App\Models\Gaji::rekap('2026-12')->firstWhere('user_id', $a->id)->total);
+        $this->actingAs($admin)->post('/admin/gaji/2026-12', ['g' => [$a->id => ['honor_per_hadir' => 1]]])->assertStatus(409);
+
+        $g = \App\Models\Gaji::where('user_id', $a->id)->first();
+        $this->actingAs($admin)->post('/admin/gaji/bayar/'.$g->id)->assertRedirect();
+        $this->assertNotNull($g->fresh()->dibayar_pada);
+        $this->actingAs($admin)->post('/admin/gaji/2026-12/buka')->assertSessionHasErrors('kunci');
+
+        $this->actingAs($admin)->get('/admin/gaji/2026-12/slip/'.$a->id)->assertOk()->assertSee('Rp115.000')->assertSee('Transport kegiatan')->assertSee('1, 2, 3');
+        $x = $this->actingAs($admin)->get('/admin/gaji/2026-12/excel')->assertOk();
+        $this->assertStringContainsString('rekap-gaji-2026-12.xlsx', $x->headers->get('content-disposition'));
+    }
 }

@@ -9,7 +9,7 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/logo-64.png" type="image/png">
     <link rel="apple-touch-icon" href="/logo-192.png">
-    <link rel="stylesheet" href="/css/app.css?v=9">
+    <link rel="stylesheet" href="/css/app.css?v=10">
 </head>
 <body>
 @php($r = (string) request()->route()?->getName())

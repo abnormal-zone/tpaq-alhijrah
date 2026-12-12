@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\KelompokController;
 use App\Http\Controllers\Admin\LiburController;
 use App\Http\Controllers\Admin\PendaftarController;
 use App\Http\Controllers\Admin\KehadiranUstadzController;
+use App\Http\Controllers\Admin\GajiController;
 use App\Http\Controllers\KehadiranController;
 use App\Http\Controllers\Admin\PesanWaController;
 use App\Http\Controllers\PerkembanganController;
@@ -91,6 +92,13 @@ Route::middleware(['auth', 'peran:admin,ustadz,bendahara'])->group(function () {
 
     // Admin
     Route::middleware('peran:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('gaji', [GajiController::class, 'index'])->name('gaji.index');
+        Route::post('gaji/{bulan}', [GajiController::class, 'simpan'])->name('gaji.simpan');
+        Route::post('gaji/{bulan}/kunci', [GajiController::class, 'kunci'])->name('gaji.kunci');
+        Route::post('gaji/{bulan}/buka', [GajiController::class, 'bukaKunci'])->name('gaji.buka');
+        Route::get('gaji/{bulan}/excel', [GajiController::class, 'excel'])->name('gaji.excel');
+        Route::get('gaji/{bulan}/slip/{user}', [GajiController::class, 'slip'])->name('gaji.slip');
+        Route::post('gaji/bayar/{gaji}', [GajiController::class, 'bayar'])->name('gaji.bayar');
         Route::get('kehadiran-ustadz', [KehadiranUstadzController::class, 'index'])->name('kehadiran.index');
         Route::post('kehadiran-ustadz/koreksi', [KehadiranUstadzController::class, 'koreksi'])->name('kehadiran.koreksi');
         Route::post('kehadiran-ustadz/pengaturan', [KehadiranUstadzController::class, 'pengaturan'])->name('kehadiran.pengaturan');

@@ -9,7 +9,7 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/logo-64.png" type="image/png">
     <link rel="apple-touch-icon" href="/logo-192.png">
-    <link rel="stylesheet" href="/css/app.css?v=9">
+    <link rel="stylesheet" href="/css/app.css?v=10">
 </head>
 <body class="app">
 @php
@@ -28,6 +28,7 @@
         $menu[] = ['admin.pendaftar.index', 'Pendaftar'.($baru ? ' ('.$baru.')' : ''), 'dokumen', str_starts_with($r, 'admin.pendaftar'), 'Kelola'];
         $menu[] = ['admin.kelompok.index', 'Kelompok', 'kelompok', str_starts_with($r, 'admin.kelompok'), 'Kelola'];
         $menu[] = ['admin.kehadiran.index', 'Kehadiran ustadz', 'centang', str_starts_with($r, 'admin.kehadiran'), 'Kelola'];
+        $menu[] = ['admin.gaji.index', 'Rekap gaji', 'dompet', str_starts_with($r, 'admin.gaji'), 'Kelola'];
         $menu[] = ['admin.pengumuman.index', 'Pengumuman', 'toa', str_starts_with($r, 'admin.pengumuman'), 'Kelola'];
         $menu[] = ['admin.pesan.index', 'Pesan WhatsApp', 'telepon', str_starts_with($r, 'admin.pesan'), 'Kelola'];
         $menu[] = ['admin.halaman.index', 'Halaman situs', 'dokumen', str_starts_with($r, 'admin.halaman'), 'Pengaturan'];
