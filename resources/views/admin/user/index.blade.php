@@ -1,11 +1,11 @@
 @extends('layouts.app', ['judul' => 'Akun'])
 
 @section('isi')
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<div class="kepala-halaman">
     <h1 style="margin:0">Akun pengurus</h1>
-    <a class="tombol" href="{{ route('admin.user.create') }}">Tambah akun</a>
+    <a class="tombol" href="{{ route('admin.user.create') }}"><x-ikon n="plus" u="18" /> Tambah akun</a>
 </div>
-<div class="kartu" style="padding:0;margin-top:12px">
+<div class="kartu tabel">
 <table>
     <thead><tr><th>Nama</th><th>Peran</th><th></th></tr></thead>
     <tbody>

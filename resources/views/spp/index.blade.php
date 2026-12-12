@@ -2,41 +2,41 @@
 @php($F = \App\Support\Format::class)
 
 @section('isi')
-<h1>SPP</h1>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-    <a class="tombol sekunder kecil" href="{{ route('spp.tunggakan') }}">Daftar tunggakan</a>
-    <a class="tombol sekunder kecil" href="{{ route('spp.laporan') }}">Laporan pemasukan</a>
+<div class="kepala-halaman">
+    <div><h1>SPP</h1><p>Pilih santri untuk mencatat pembayaran.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="tombol sekunder kecil" href="{{ route('spp.tunggakan') }}"><x-ikon n="peringatan" u="16" /> Tunggakan</a>
+        <a class="tombol sekunder kecil" href="{{ route('spp.laporan') }}"><x-ikon n="grafik" u="16" /> Laporan</a>
+    </div>
 </div>
 
 @if($libur)
-    <p class="pesan info">{{ $F::bulan($bulanIni) }} ditandai bulan libur. Tidak ada tagihan bulan ini.</p>
+    <div class="pesan info"><x-ikon n="libur" /> <div>{{ $F::bulan($bulanIni) }} ditandai bulan libur. Tidak ada tagihan bulan ini.</div></div>
 @elseif(! $sudahDibuat)
-    <div class="pesan info">
-        Tagihan {{ $F::bulan($bulanIni) }} belum dibuat. Biasanya dibuat otomatis setiap tanggal 1.
-        <form method="post" action="{{ route('spp.buat-tagihan') }}" style="margin-top:8px">@csrf<button class="tombol kecil">Buat tagihan bulan ini</button></form>
+    <div class="pesan info"><x-ikon n="peringatan" />
+        <div>Tagihan {{ $F::bulan($bulanIni) }} belum dibuat. Biasanya dibuat otomatis setiap tanggal 1.
+            <form method="post" action="{{ route('spp.buat-tagihan') }}" style="margin-top:8px">@csrf<button class="tombol kecil">Buat tagihan bulan ini</button></form>
+        </div>
     </div>
 @endif
 
-<form method="get" class="baris-form" style="margin-bottom:12px">
-    <div><label for="cari">Cari santri</label><input type="search" id="cari" name="cari" value="{{ $cari }}" placeholder="Ketik nama"></div>
-    <button class="tombol">Cari</button>
+<form method="get" style="margin-bottom:12px">
+    <div class="cari-kotak"><x-ikon n="cari" u="18" /><input type="search" name="cari" value="{{ $cari }}" placeholder="Cari nama santri" aria-label="Cari nama santri"></div>
 </form>
 
-<div class="kartu" style="padding:0">
-<table>
-    <thead><tr><th>Nama</th><th>Belum lunas</th><th></th></tr></thead>
-    <tbody>
+<div class="kartu tabel">
     @forelse($santri as $s)
-        <tr>
-            <td>{{ $s->nama }} @if($s->status === 'cuti')<span class="lencana">Cuti</span>@endif</td>
-            <td>@if($s->belum_count)<span class="lencana merah">{{ $s->belum_count }} bulan</span>@else<span class="lencana hijau">Lunas</span>@endif</td>
-            <td class="kanan"><a class="tombol kecil" href="{{ route('spp.santri', $s) }}">Bayar</a></td>
-        </tr>
+        <a class="baris-daftar" href="{{ route('spp.santri', $s) }}">
+            <span class="avatar {{ $s->jenis_kelamin === 'P' ? 'p' : '' }}">{{ $F::inisial($s->nama) }}</span>
+            <div class="isi"><strong>{{ $s->nama }}</strong>
+                <span>@if($s->belum_count)<span class="lencana merah">{{ $s->belum_count }} bulan belum lunas</span>@else<span class="lencana hijau">Lunas</span>@endif
+                    @if($s->status === 'cuti') <span class="lencana">Cuti</span>@endif</span>
+            </div>
+            <x-ikon n="panah" u="18" c="panah" />
+        </a>
     @empty
-        <tr><td colspan="3" class="abu">Tidak ada santri.</td></tr>
+        <div class="kosong">Tidak ada santri.</div>
     @endforelse
-    </tbody>
-</table>
 </div>
 {{ $santri->links('partials.paginasi') }}
 @endsection

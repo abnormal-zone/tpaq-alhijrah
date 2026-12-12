@@ -9,7 +9,7 @@
     <a class="tombol sekunder" href="{{ route('spp.laporan', ['tahun' => $tahun, 'unduh' => 1]) }}">Unduh Excel</a>
 </form>
 <p class="abu">Pemasukan dihitung dari tanggal bayar. Pembayaran yang dibatalkan tidak dihitung.</p>
-<div class="kartu tabel-gulir" style="padding:0">
+<div class="kartu tabel tabel-gulir">
 <table>
     <thead><tr><th>Bulan</th><th class="kanan">Pemasukan</th><th class="kanan">Transaksi</th><th>Tagihan bulan itu</th></tr></thead>
     <tbody>

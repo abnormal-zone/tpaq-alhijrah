@@ -2,23 +2,30 @@
 @php($F = \App\Support\Format::class)
 
 @section('isi')
-<p><a href="{{ route('spp.index') }}">Kembali ke daftar</a></p>
-<h1>{{ $santri->nama }}</h1>
-<p class="abu">{{ \App\Models\Santri::STATUS[$santri->status] }} · Wali: {{ $santri->nama_wali ?: '-' }} {{ $santri->wa_wali ? '('.$santri->wa_wali.')' : '' }}</p>
+<a class="kembali" href="{{ route('spp.index') }}"><x-ikon n="panah" u="16" /> Daftar santri</a>
+<div class="kartu" style="display:flex;gap:14px;align-items:center">
+    <span class="avatar {{ $santri->jenis_kelamin === 'P' ? 'p' : '' }}" style="width:52px;height:52px;font-size:1.05rem">{{ $F::inisial($santri->nama) }}</span>
+    <div style="min-width:0">
+        <h1 style="font-size:1.3rem;margin:0 0 2px">{{ $santri->nama }}</h1>
+        <div class="kecil abu">Wali: {{ $santri->nama_wali ?: '-' }} {{ $santri->wa_wali ? '· '.$santri->wa_wali : '' }}</div>
+        <div style="margin-top:6px"><span class="lencana {{ $santri->status === 'aktif' ? 'hijau' : '' }}">{{ \App\Models\Santri::STATUS[$santri->status] }}</span>
+            @if($belum->count())<span class="lencana merah">{{ $belum->count() }} bulan belum lunas</span>@endif</div>
+    </div>
+</div>
 
 <h2>Catat pembayaran</h2>
 @if($belum->isEmpty())
-    <p class="pesan ok">Tidak ada tagihan yang belum lunas.</p>
+    <div class="pesan ok"><x-ikon n="centang" /> <div>Tidak ada tagihan yang belum lunas.</div></div>
 @else
 <form method="post" action="{{ route('spp.bayar', $santri) }}" enctype="multipart/form-data" class="kartu" id="form-bayar">
     @csrf
     <label>Pilih bulan yang dibayar</label>
-    <div class="bulan-pilih" style="margin-bottom:14px">
+    <div class="bulan-pilih">
         @foreach($belum as $t)
             <label><input type="checkbox" name="tagihan[]" value="{{ $t->id }}" data-nominal="{{ $t->nominal }}" @checked(in_array($t->id, old('tagihan', [])))> {{ $t->nama_bulan }}</label>
         @endforeach
     </div>
-    <p><strong>Total: <span id="total">Rp0</span></strong></p>
+    <div class="total-bayar"><span class="abu">Total</span><b id="total">Rp0</b></div>
     <div class="grid grid-2">
         <div class="medan"><label for="tanggal">Tanggal bayar</label><input type="date" id="tanggal" name="tanggal" value="{{ old('tanggal', today()->toDateString()) }}" max="{{ today()->toDateString() }}" required></div>
         <div class="medan"><label for="cara_bayar">Cara bayar</label>
@@ -49,7 +56,7 @@
 @endif
 
 <h2>Riwayat tagihan</h2>
-<div class="kartu" style="padding:0">
+<div class="kartu tabel">
 <table>
     <thead><tr><th>Bulan</th><th>Nominal</th><th>Status</th><th></th></tr></thead>
     <tbody>

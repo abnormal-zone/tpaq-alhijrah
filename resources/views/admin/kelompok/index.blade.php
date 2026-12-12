@@ -1,11 +1,11 @@
 @extends('layouts.app', ['judul' => 'Kelompok'])
 
 @section('isi')
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<div class="kepala-halaman">
     <h1 style="margin:0">Kelompok</h1>
-    <a class="tombol" href="{{ route('admin.kelompok.create') }}">Tambah kelompok</a>
+    <a class="tombol" href="{{ route('admin.kelompok.create') }}"><x-ikon n="plus" u="18" /> Tambah kelompok</a>
 </div>
-<div class="kartu" style="padding:0;margin-top:12px">
+<div class="kartu tabel">
 <table>
     <thead><tr><th>Nama</th><th>Pengampu</th><th>Santri</th><th></th></tr></thead>
     <tbody>

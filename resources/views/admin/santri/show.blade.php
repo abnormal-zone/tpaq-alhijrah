@@ -2,7 +2,7 @@
 @php($F = \App\Support\Format::class)
 
 @section('isi')
-<p><a href="{{ route('admin.santri.index') }}">Semua santri</a></p>
+<a class="kembali" href="{{ route('admin.santri.index') }}"><x-ikon n="panah" u="16" /> Semua santri</a>
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
     <div>
         <h1 style="margin-bottom:4px">{{ $santri->nama }}</h1>
@@ -46,7 +46,7 @@
 </form>
 @endif
 
-<div class="kartu" style="padding:0">
+<div class="kartu tabel">
 <table>
     <thead><tr><th>Kelompok</th><th>Mulai</th><th>Selesai</th></tr></thead>
     <tbody>

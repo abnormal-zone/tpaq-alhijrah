@@ -2,7 +2,7 @@
 @php($F = \App\Support\Format::class)
 
 @section('isi')
-<p><a href="{{ route('spp.santri', $p->santri) }}">Kembali ke {{ $p->santri->nama }}</a></p>
+<a class="kembali" href="{{ route('spp.santri', $p->santri) }}"><x-ikon n="panah" u="16" /> {{ $p->santri->nama }}</a>
 <h1>Pembayaran #{{ $p->id }}</h1>
 @if($p->dibatalkan)
     <div class="pesan galat">

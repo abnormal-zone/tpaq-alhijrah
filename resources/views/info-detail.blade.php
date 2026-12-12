@@ -1,7 +1,7 @@
 @extends('layouts.app', ['judul' => $p->judul])
 
 @section('isi')
-<p><a href="{{ route('dasbor') }}">Kembali ke dasbor</a></p>
+<a class="kembali" href="{{ route('dasbor') }}"><x-ikon n="panah" u="16" /> Dasbor</a>
 <article class="kartu">
     <span class="lencana {{ $p->sasaran === 'internal' ? 'kuning' : 'hijau' }}">{{ ucfirst($p->sasaran) }}</span>
     <h1 style="margin-top:8px">{{ $p->judul }}</h1>

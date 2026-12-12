@@ -5,7 +5,7 @@
 <h1>Tunggakan SPP</h1>
 <p class="abu">{{ $baris->count() }} santri · total {{ $F::rupiah($baris->sum('total')) }}</p>
 <p><a class="tombol sekunder kecil" href="{{ route('spp.tunggakan', ['unduh' => 1]) }}">Unduh Excel</a></p>
-<div class="kartu tabel-gulir" style="padding:0">
+<div class="kartu tabel tabel-gulir">
 <table>
     <thead><tr><th>Nama</th><th>Bulan</th><th>Total</th><th>Wali</th></tr></thead>
     <tbody>

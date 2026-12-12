@@ -1,9 +1,9 @@
 @extends('layouts.app', ['judul' => 'Santri'])
 
 @section('isi')
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<div class="kepala-halaman">
     <h1 style="margin:0">Santri</h1>
-    <a class="tombol" href="{{ route('admin.santri.create') }}">Tambah santri</a>
+    <a class="tombol" href="{{ route('admin.santri.create') }}"><x-ikon n="plus" u="18" /> Tambah santri</a>
 </div>
 <form method="get" class="baris-form" style="margin:12px 0">
     <div><label for="cari">Nama</label><input type="search" id="cari" name="cari" value="{{ $cari }}"></div>
@@ -22,7 +22,7 @@
     <button class="tombol sekunder">Saring</button>
 </form>
 <p class="abu kecil">{{ $santri->total() }} santri</p>
-<div class="kartu" style="padding:0">
+<div class="kartu tabel">
 <table>
     <thead><tr><th>Nama</th><th>Kelompok</th><th>Status</th></tr></thead>
     <tbody>

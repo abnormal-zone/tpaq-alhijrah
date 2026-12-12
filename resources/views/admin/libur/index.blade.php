@@ -11,7 +11,7 @@
         <button class="tombol" onclick="return confirm('Tandai bulan ini libur? Tagihan bulan itu yang belum lunas akan dibatalkan.')">Tandai libur</button>
     </div>
 </form>
-<div class="kartu" style="padding:0">
+<div class="kartu tabel">
 <table>
     <thead><tr><th>Bulan</th><th>Keterangan</th><th></th></tr></thead>
     <tbody>

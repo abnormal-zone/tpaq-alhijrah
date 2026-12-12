@@ -13,7 +13,7 @@
 @if($sesi->isEmpty())
     <p class="pesan info">Belum ada absensi pada bulan ini.</p>
 @else
-<div class="tabel-gulir kartu" style="padding:0">
+<div class="kartu tabel tabel-gulir">
 <table class="rapat">
     <thead><tr>
         <th>Nama</th>

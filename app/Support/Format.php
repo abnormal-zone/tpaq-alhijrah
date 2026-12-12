@@ -16,6 +16,15 @@ class Format
         return 'Rp'.number_format((int) $n, 0, ',', '.');
     }
 
+    /** "Ustadz Ahmad Fauzi" menjadi "AF". */
+    public static function inisial(?string $nama): string
+    {
+        $nama = preg_replace('/^(Ustadzah?|Bapak|Ibu)\s+/i', '', (string) $nama);
+
+        return collect(preg_split('/\s+/', trim($nama)))->filter()->take(2)
+            ->map(fn ($k) => mb_strtoupper(mb_substr($k, 0, 1)))->implode('');
+    }
+
     /** "2026-12" menjadi "Desember 2026". */
     public static function bulan(?string $ym): string
     {

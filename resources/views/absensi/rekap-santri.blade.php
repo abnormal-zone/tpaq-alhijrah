@@ -7,12 +7,12 @@
     <div><label for="bulan">Bulan</label><input type="month" id="bulan" name="bulan" value="{{ $bulan }}"></div>
     <button class="tombol sekunder">Tampilkan</button>
 </form>
-<div class="grid grid-3" style="grid-template-columns:repeat(4,1fr)">
+<div class="ringkas-absen">
     @foreach(\App\Models\Absensi::STATUS as $k => $l)
-        <div class="kartu tengah"><div class="angka">{{ $hitung[$k] ?? 0 }}</div>{{ $l }}</div>
+        <div class="{{ strtolower($k) }}"><b>{{ $hitung[$k] ?? 0 }}</b><small>{{ $l }}</small></div>
     @endforeach
 </div>
-<div class="kartu" style="padding:0">
+<div class="kartu tabel">
 <table>
     <thead><tr><th>Tanggal</th><th>Kelompok</th><th>Status</th><th>Catatan</th></tr></thead>
     <tbody>

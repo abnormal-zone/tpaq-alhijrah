@@ -1,21 +1,23 @@
 @extends('layouts.app', ['judul' => 'Absensi'])
 
 @section('isi')
-<h1>Absensi</h1>
-<p class="abu">{{ \App\Support\Format::tanggal(today(), true) }}</p>
+<div class="kepala-halaman"><div><h1>Absensi</h1><p>{{ \App\Support\Format::tanggal(today(), true) }}</p></div></div>
+<div class="kartu tabel">
 @forelse($kelompok as $k)
-    <div class="kartu" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <div>
+    @php($sudahIsi = in_array($k->id, $sudah))
+    <div class="baris-daftar" style="flex-wrap:wrap">
+        <span class="lingkar" style="width:40px;height:40px;background:{{ $sudahIsi ? 'var(--hijau-muda)' : 'var(--emas-muda)' }};color:{{ $sudahIsi ? 'var(--hijau)' : '#8a6a00' }}"><x-ikon :n="$sudahIsi ? 'centang' : 'jam'" u="18" /></span>
+        <div class="isi">
             <strong>{{ $k->nama }}</strong>
-            <div class="kecil abu">{{ $k->program }} · {{ $k->ustadz?->nama ?? 'Belum ada pengampu' }}</div>
-            @if(in_array($k->id, $sudah))<span class="lencana hijau">Sudah diisi</span>@else<span class="lencana kuning">Belum diisi</span>@endif
+            <span>{{ $k->ustadz?->nama ?? 'Belum ada pengampu' }} · {{ $k->program }}</span>
         </div>
         <div style="display:flex;gap:6px">
-            <a class="tombol kecil sekunder" href="{{ route('absensi.rekap.kelompok', $k) }}">Rekap</a>
-            <a class="tombol kecil" href="{{ route('absensi.form', $k) }}">Isi absensi</a>
+            <a class="tombol kecil sekunder" href="{{ route('absensi.rekap.kelompok', $k) }}" title="Rekap"><x-ikon n="grafik" u="16" /></a>
+            <a class="tombol kecil {{ $sudahIsi ? 'sekunder' : '' }}" href="{{ route('absensi.form', $k) }}">{{ $sudahIsi ? 'Lihat' : 'Isi' }}</a>
         </div>
     </div>
 @empty
-    <p class="abu">Tidak ada kelompok untuk Anda.</p>
+    <div class="kosong">Tidak ada kelompok untuk Anda.</div>
 @endforelse
+</div>
 @endsection
