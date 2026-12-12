@@ -51,4 +51,5 @@ Tidak ada akun bawaan.
 
 - Santri yang masuk setelah tanggal 1 mulai ditagih bulan berikutnya. Bendahara bisa menambah tagihan manual.
 - Export Excel berupa file CSV dengan pemisah titik koma, langsung terbuka di Excel.
+- Impor santri dari Excel (.xlsx) atau CSV di Admin > Santri > Impor Excel: unduh template, unggah, cek pratinjau, lalu simpan. Duplikat (nama dan tanggal lahir sama) dilewati.
 - Bulan yang hanya libur sebagian tetap ditagih penuh.

@@ -283,4 +283,61 @@ class TpaqTest extends TestCase
         }
         $this->actingAs($admin)->get('/spp/tunggakan?unduh=1')->assertOk();
     }
+
+    public function test_impor_santri_dari_excel(): void
+    {
+        $admin = $this->user(['is_admin' => true]);
+        $k = Kelompok::create(['nama' => 'Kelompok A (SD 1-2)', 'program' => 'x', 'status' => 'aktif']);
+        $this->santri($k, ['nama' => 'Budi Lama', 'tanggal_lahir' => '2015-01-02']);
+
+        $this->actingAs($this->user(['is_ustadz' => true]))->get('/admin/santri-impor')->assertForbidden();
+
+        $tpl = $this->actingAs($admin)->get('/admin/santri-impor/template');
+        $tpl->assertOk();
+        $this->assertStringContainsString('template-santri.xlsx', (string) $tpl->headers->get('content-disposition'));
+        $baca = new \OpenSpout\Reader\XLSX\Reader();
+        $baca->open($tpl->baseResponse->getFile()->getPathname());
+        $lembar = [];
+        foreach ($baca->getSheetIterator() as $sh) {
+            foreach ($sh->getRowIterator() as $row) {
+                $lembar[$sh->getName()][] = $row->toArray();
+            }
+        }
+        $baca->close();
+        $this->assertSame(\App\Http\Controllers\Admin\ImporSantriController::KOLOM, $lembar['Santri'][0]);
+        $this->assertContains(['- Kelompok A (SD 1-2)'], $lembar['Petunjuk']);
+
+        $path = tempnam(sys_get_temp_dir(), 'imp').'.xlsx';
+        $w = new \OpenSpout\Writer\XLSX\Writer();
+        $w->openToFile($path);
+        foreach ([
+            \App\Http\Controllers\Admin\ImporSantriController::KOLOM,
+            ['Aisyah Baru', 'P', '25/07/2015', 'Jl. Melati', 'Ibu Siti', 81234567890, 'Kelompok A', ''],
+            ['Tanpa JK', '', '', '', '', '', '', ''],
+            ['Salah Kelompok', 'L', '', '', '', '', 'Kelompok Z', ''],
+            ['budi lama', 'L', '02/01/2015', '', '', '', '', ''],
+            ['', '', '', '', '', '', '', ''],
+        ] as $baris) {
+            $w->addRow(\OpenSpout\Common\Entity\Row::fromValues($baris));
+        }
+        $w->close();
+
+        $file = new \Illuminate\Http\UploadedFile($path, 'santri.xlsx', null, null, true);
+        $r = $this->actingAs($admin)->post('/admin/santri-impor', ['berkas' => $file]);
+        $r->assertOk()->assertSee('Simpan 1 santri')->assertSee('L/P harus diisi')
+            ->assertSee('Kelompok &quot;Kelompok Z&quot; tidak ditemukan', false)->assertSee('Sudah ada di aplikasi');
+        $this->assertSame(1, Santri::count());
+
+        $this->actingAs($admin)->post('/admin/santri-impor/simpan')->assertRedirect('/admin/santri');
+        $baru = Santri::where('nama', 'Aisyah Baru')->firstOrFail();
+        $this->assertSame('2015-07-25', $baru->tanggal_lahir->toDateString());
+        $this->assertSame('081234567890', $baru->wa_wali);
+        $this->assertSame('aktif', $baru->status);
+        $this->assertSame($k->id, $baru->keanggotaanAktif->kelompok_id);
+
+        // Simpan kedua tanpa unggah ulang tidak menggandakan data.
+        $this->actingAs($admin)->post('/admin/santri-impor/simpan')->assertRedirect('/admin/santri-impor');
+        $this->assertSame(2, Santri::count());
+        @unlink($path);
+    }
 }

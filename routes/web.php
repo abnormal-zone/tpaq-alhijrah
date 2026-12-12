@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\HalamanController;
 use App\Http\Controllers\Admin\KelompokController;
 use App\Http\Controllers\Admin\LiburController;
 use App\Http\Controllers\Admin\PengumumanController;
+use App\Http\Controllers\Admin\ImporSantriController;
 use App\Http\Controllers\Admin\SantriController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
@@ -67,6 +68,10 @@ Route::middleware(['auth', 'peran:admin,ustadz,bendahara'])->group(function () {
 
     // Admin
     Route::middleware('peran:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('santri-impor', [ImporSantriController::class, 'form'])->name('santri.impor');
+        Route::get('santri-impor/template', [ImporSantriController::class, 'template'])->name('santri.impor.template');
+        Route::post('santri-impor', [ImporSantriController::class, 'pratinjau'])->name('santri.impor.pratinjau');
+        Route::post('santri-impor/simpan', [ImporSantriController::class, 'simpan'])->name('santri.impor.simpan');
         Route::resource('santri', SantriController::class)->except(['destroy'])->parameters(['santri' => 'santri']);
         Route::post('santri/{santri}/pindah', [SantriController::class, 'pindah'])->name('santri.pindah');
         Route::resource('kelompok', KelompokController::class)->except(['destroy', 'show'])->parameters(['kelompok' => 'kelompok']);

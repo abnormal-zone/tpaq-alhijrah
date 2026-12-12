@@ -3,7 +3,10 @@
 @section('isi')
 <div class="kepala-halaman">
     <h1 style="margin:0">Santri</h1>
-    <a class="tombol" href="{{ route('admin.santri.create') }}"><x-ikon n="plus" u="18" /> Tambah santri</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="tombol sekunder" href="{{ route('admin.santri.impor') }}"><x-ikon n="unduh" u="18" /> Impor Excel</a>
+        <a class="tombol" href="{{ route('admin.santri.create') }}"><x-ikon n="plus" u="18" /> Tambah santri</a>
+    </div>
 </div>
 <form method="get" class="baris-form" style="margin:12px 0">
     <div><label for="cari">Nama</label><input type="search" id="cari" name="cari" value="{{ $cari }}"></div>
