@@ -1,12 +1,12 @@
 /* TPAQ Al-Hijrah. Ringan, tanpa framework, mobile-first. */
 :root {
-  --hijau: #0d6e52;
-  --hijau-tua: #08402f;
-  --hijau-gelap: #052a1f;
+  --hijau: #1a8568;
+  --hijau-tua: #0d5a4a;
+  --hijau-gelap: #063b36;
   --hijau-muda: #e6f4ee;
   --hijau-lembut: #f2f9f6;
-  --emas: #c9a227;
-  --emas-muda: #fbf3d9;
+  --emas: #eba84b;
+  --emas-muda: #fdf1de;
   --teks: #17241f;
   --abu: #5b6b65;
   --abu-muda: #8a9893;
@@ -47,13 +47,13 @@ p { margin: 0 0 .8rem; }
 .merah { color: var(--merah); font-weight: 700; }
 .ikon { flex: none; vertical-align: middle; }
 .sembunyi { display: none; }
-.label-atas { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--emas); margin-bottom: 8px; }
+.label-atas { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #b06f14; margin-bottom: 8px; }
 
 /* ===== Situs publik ===== */
 .kepala { background: var(--hijau-gelap); color: #fff; position: sticky; top: 0; z-index: 20; }
 .kepala .wadah { display: flex; align-items: center; justify-content: space-between; min-height: 62px; gap: 12px; }
 .merek { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; font-size: 1.05rem; line-height: 1.15; }
-.merek img { width: 36px; height: 36px; border-radius: 10px; }
+.merek img { width: 40px; height: 40px; border-radius: 0; }
 .merek small { display: block; font-weight: 500; font-size: .7rem; opacity: .75; letter-spacing: .02em; }
 .nav-tombol { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); color: #fff; border-radius: 10px; padding: 8px 12px; font-size: .9rem; cursor: pointer; }
 .nav { display: none; position: absolute; left: 0; right: 0; top: 62px; background: var(--hijau-gelap); border-top: 1px solid rgba(255,255,255,.08); padding: 6px 0 14px; box-shadow: 0 12px 24px rgba(0,0,0,.2); }
@@ -68,11 +68,11 @@ p { margin: 0 0 .8rem; }
   .nav a.aktif { box-shadow: none; background: rgba(255,255,255,.1); }
   .nav a:hover { color: #fff; background: rgba(255,255,255,.08); }
   .nav a.tombol-nav { margin: 0 0 0 10px; padding: 8px 16px; }
-  .nav a.tombol-nav:hover { background: #d9b440; color: var(--hijau-gelap); }
+  .nav a.tombol-nav:hover { background: #f0b864; color: var(--hijau-gelap); }
 }
 
 .hero { position: relative; overflow: hidden; color: #fff; padding: 44px 0 64px;
-  background: var(--pola), radial-gradient(120% 90% at 85% 0%, #128a66 0%, transparent 60%), linear-gradient(160deg, var(--hijau-tua) 0%, var(--hijau-gelap) 100%); }
+  background: var(--pola), radial-gradient(120% 90% at 85% 0%, #22a07c 0%, transparent 60%), linear-gradient(160deg, var(--hijau-tua) 0%, var(--hijau-gelap) 100%); }
 .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 36px; background: var(--latar); clip-path: ellipse(70% 100% at 50% 100%); }
 .hero h1 { color: #fff; font-size: 1.95rem; max-width: 20ch; }
 .hero .arab { font-family: "Traditional Arabic", "Amiri", "Scheherazade New", serif; font-size: 1.5rem; color: var(--emas); margin-bottom: 10px; }
@@ -160,7 +160,7 @@ main { padding: 22px 0 48px; }
 .tombol.sekunder { background: var(--putih); color: var(--hijau); border-color: #c5d8d0; }
 .tombol.sekunder:hover { background: var(--hijau-lembut); border-color: var(--hijau); }
 .tombol.emas { background: var(--emas); border-color: var(--emas); color: var(--hijau-gelap); }
-.tombol.emas:hover { background: #d9b440; }
+.tombol.emas:hover { background: #f0b864; }
 .tombol.transparan { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.35); color: #fff; }
 .tombol.transparan:hover { background: rgba(255,255,255,.16); }
 .tombol.bahaya { background: var(--merah); border-color: var(--merah); }
@@ -173,7 +173,7 @@ input[type=search], input[type=datetime-local], input[type=file], select, textar
   width: 100%; padding: 11px 13px; font-size: 1rem; border: 1px solid #ccd8d3; border-radius: 10px;
   background: var(--putih); color: var(--teks); font-family: inherit; transition: border-color .15s, box-shadow .15s;
 }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--hijau); box-shadow: 0 0 0 3px rgba(13,110,82,.15); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--hijau); box-shadow: 0 0 0 3px rgba(26,133,104,.18); }
 input[type=file] { padding: 8px; background: var(--hijau-lembut); }
 textarea { min-height: 150px; resize: vertical; }
 .medan { margin-bottom: 16px; }
@@ -226,7 +226,7 @@ a.baris-daftar:hover { background: var(--hijau-lembut); }
 .app body, body.app { padding-bottom: 72px; }
 .bilah { background: var(--pola), linear-gradient(135deg, var(--hijau-tua), var(--hijau-gelap)); color: #fff; position: sticky; top: 0; z-index: 20; }
 .bilah .wadah { display: flex; align-items: center; justify-content: space-between; min-height: 58px; gap: 10px; }
-.bilah .merek img { width: 32px; height: 32px; }
+.bilah .merek img { width: 36px; height: 36px; }
 .profil { display: flex; align-items: center; gap: 10px; }
 .profil .avatar { width: 34px; height: 34px; background: rgba(255,255,255,.14); color: #fff; font-size: .8rem; }
 .profil-nama { font-size: .85rem; line-height: 1.2; text-align: right; display: none; }
@@ -266,7 +266,7 @@ a.baris-daftar:hover { background: var(--hijau-lembut); }
 .lembar a { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border-radius: 12px; text-decoration: none; color: var(--teks); font-size: .78rem; font-weight: 600; text-align: center; }
 .lembar a:hover, .lembar a.aktif { background: var(--hijau-lembut); color: var(--hijau); }
 
-.salam { border-radius: 18px; padding: 20px; color: #fff; margin-bottom: 16px; background: var(--pola), radial-gradient(100% 120% at 100% 0%, #128a66 0%, transparent 55%), linear-gradient(135deg, var(--hijau) 0%, var(--hijau-tua) 100%); }
+.salam { border-radius: 18px; padding: 20px; color: #fff; margin-bottom: 16px; background: var(--pola), radial-gradient(100% 120% at 100% 0%, #22a07c 0%, transparent 55%), linear-gradient(135deg, var(--hijau) 0%, var(--hijau-tua) 100%); }
 .salam h1 { color: #fff; font-size: 1.35rem; margin: 0 0 4px; }
 .salam p { margin: 0; opacity: .85; font-size: .92rem; }
 .salam .peran { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
@@ -280,7 +280,7 @@ a.baris-daftar:hover { background: var(--hijau-lembut); }
 .angka { font-size: 1.7rem; font-weight: 800; color: var(--hijau-gelap); line-height: 1; letter-spacing: -.02em; }
 .statistik .ket { font-size: .84rem; color: var(--abu); }
 .progres { height: 8px; border-radius: 99px; background: var(--hijau-muda); overflow: hidden; }
-.progres span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--hijau), #19a37a); }
+.progres span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--hijau), #2fb58c); }
 
 .kepala-halaman { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .kepala-halaman h1 { margin: 0; }
@@ -331,5 +331,10 @@ details > summary { cursor: pointer; font-weight: 650; }
 /* Halaman masuk */
 .halaman-masuk { min-height: calc(100vh - 62px); display: grid; place-items: center; padding: 28px 18px 48px; background: var(--pola), linear-gradient(160deg, var(--hijau-tua), var(--hijau-gelap)); }
 .kotak-masuk { width: 100%; max-width: 400px; background: var(--putih); border-radius: 20px; padding: 26px 22px; box-shadow: 0 24px 60px rgba(0,0,0,.25); }
-.kotak-masuk .logo { width: 56px; height: 56px; margin: 0 auto 12px; display: block; border-radius: 14px; }
+.kotak-masuk .logo { width: 96px; height: 96px; margin: 0 auto 10px; display: block; border-radius: 0; }
 .kotak-masuk h1 { text-align: center; font-size: 1.35rem; }
+.hero-logo { display: none; }
+@media (min-width: 760px) {
+  .hero-isi { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; }
+  .hero-logo { display: block; width: 240px; height: 240px; border-radius: 0; filter: drop-shadow(0 18px 36px rgba(0,0,0,.35)); }
+}

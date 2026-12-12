@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'nama' => "Taman Pendidikan Akhlak Al-Qur'an Al-Hijrah",
+    'nama' => "Taman Pendidikan Akhlak dan Al-Qur'an Al-Hijrah",
     'nama_pendek' => 'TPAQ Al-Hijrah',
 
     'program' => [

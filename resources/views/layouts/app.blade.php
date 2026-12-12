@@ -4,11 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ isset($judul) ? $judul.' | ' : '' }}Pengurus {{ config('tpaq.nama_pendek') }}</title>
-    <meta name="theme-color" content="#08402f">
+    <meta name="theme-color" content="#0d5a4a">
     <meta name="robots" content="noindex">
     <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="icon" href="/ikon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/css/app.css?v=3">
+    <link rel="icon" href="/logo-64.png" type="image/png">
+    <link rel="apple-touch-icon" href="/logo-192.png">
+    <link rel="stylesheet" href="/css/app.css?v=4">
 </head>
 <body class="app">
 @php
@@ -33,7 +34,7 @@
 @endphp
 <header class="bilah">
     <div class="wadah" style="max-width:1240px">
-        <a class="merek" href="{{ route('dasbor') }}"><img src="/ikon.svg" alt=""><span>TPAQ Al-Hijrah<small>Ruang pengurus</small></span></a>
+        <a class="merek" href="{{ route('dasbor') }}"><img src="/logo-128.png" alt="" width="40" height="40"><span>TPAQ Al-Hijrah<small>Ruang pengurus</small></span></a>
         <details class="menu-akun">
             <summary class="profil">
                 <span class="profil-nama">{{ $u->nama }}<small>{{ implode(', ', $u->daftarPeran()) }}</small></span>

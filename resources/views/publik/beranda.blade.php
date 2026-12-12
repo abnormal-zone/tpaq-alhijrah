@@ -9,14 +9,17 @@
 
 @section('hero')
 <section class="hero">
-    <div class="wadah">
-        <div class="arab">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
-        <h1>Tumbuh berakhlak, dekat dengan Al-Qur'an</h1>
-        <p class="lead">{{ config('tpaq.nama') }} membina santri dari SD kelas 1 sampai dewasa. Belajar setiap Senin sampai Jumat, ba'da Maghrib hingga Isya.</p>
-        <div class="aksi">
-            <a class="tombol emas besar" href="{{ route('pendaftaran') }}">Daftar sekarang <x-ikon n="panah" u="18" /></a>
-            <a class="tombol transparan besar" href="#program">Lihat program</a>
+    <div class="wadah hero-isi">
+        <div>
+            <div class="arab">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+            <h1>Tumbuh berakhlak, dekat dengan Al-Qur'an</h1>
+            <p class="lead">{{ config('tpaq.nama') }} membina santri dari SD kelas 1 sampai dewasa. Belajar setiap Senin sampai Jumat, ba'da Maghrib hingga Isya.</p>
+            <div class="aksi">
+                <a class="tombol emas besar" href="{{ route('pendaftaran') }}">Daftar sekarang <x-ikon n="panah" u="18" /></a>
+                <a class="tombol transparan besar" href="#program">Lihat program</a>
+            </div>
         </div>
+        <img class="hero-logo" src="/logo-256.png" alt="Logo TPAQ Al-Hijrah" width="240" height="240" loading="lazy">
     </div>
 </section>
 @endsection

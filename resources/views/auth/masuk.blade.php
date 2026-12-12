@@ -3,7 +3,7 @@
 @section('penuh')
 <div class="halaman-masuk">
     <div class="kotak-masuk">
-        <img class="logo" src="/ikon.svg" alt="">
+        <img class="logo" src="/logo-192.png" alt="Logo TPAQ Al-Hijrah" width="96" height="96">
         <h1>Masuk pengurus</h1>
         <p class="abu tengah kecil">Untuk ustadz, ustadzah, bendahara, dan admin.</p>
         @if($errors->any())<div class="pesan galat"><x-ikon n="peringatan" /> <div>{{ $errors->first() }}</div></div>@endif

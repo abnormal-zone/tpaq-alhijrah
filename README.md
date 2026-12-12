@@ -1,6 +1,6 @@
 # Aplikasi TPAQ Al-Hijrah (fase 1)
 
-Situs dan aplikasi pengurus untuk Taman Pendidikan Akhlak Al-Qur'an Al-Hijrah.
+Situs dan aplikasi pengurus untuk Taman Pendidikan Akhlak dan Al-Qur'an Al-Hijrah.
 Laravel 12, MySQL/MariaDB di hosting, SQLite di komputer lokal. Tanpa build JavaScript.
 
 ## Isi fase 1

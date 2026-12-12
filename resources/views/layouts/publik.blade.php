@@ -5,16 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ isset($judul) ? $judul.' | ' : '' }}{{ config('tpaq.nama_pendek') }}</title>
     <meta name="description" content="{{ config('tpaq.nama') }}. Pembinaan akhlak, fiqh dasar, dan baca tulis Al-Qur'an. {{ config('tpaq.jadwal') }}.">
-    <meta name="theme-color" content="#052a1f">
+    <meta name="theme-color" content="#063b36">
     <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="icon" href="/ikon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/css/app.css?v=3">
+    <link rel="icon" href="/logo-64.png" type="image/png">
+    <link rel="apple-touch-icon" href="/logo-192.png">
+    <link rel="stylesheet" href="/css/app.css?v=4">
 </head>
 <body>
 @php($r = (string) request()->route()?->getName())
 <header class="kepala">
     <div class="wadah">
-        <a class="merek" href="{{ route('beranda') }}"><img src="/ikon.svg" alt=""><span>TPAQ Al-Hijrah<small>Taman Pendidikan Akhlak Al-Qur'an</small></span></a>
+        <a class="merek" href="{{ route('beranda') }}"><img src="/logo-128.png" alt="" width="40" height="40"><span>TPAQ Al-Hijrah<small>Taman Pendidikan Akhlak dan Al-Qur'an</small></span></a>
         <button class="nav-tombol" type="button" onclick="document.getElementById('nav').classList.toggle('buka')" aria-controls="nav"><x-ikon n="menu" u="18" /> Menu</button>
         <nav class="nav" id="nav">
             <a href="{{ route('beranda') }}" class="{{ $r === 'beranda' ? 'aktif' : '' }}">Beranda</a>
@@ -47,7 +48,7 @@
     <div class="wadah">
         <div class="grid grid-3">
             <div>
-                <div class="merek" style="margin-bottom:10px"><img src="/ikon.svg" alt=""><span>TPAQ Al-Hijrah</span></div>
+                <div class="merek" style="margin-bottom:10px"><img src="/logo-128.png" alt="" width="40" height="40"><span>TPAQ Al-Hijrah</span></div>
                 <p>{{ config('tpaq.nama') }}. Membina akhlak dan kecintaan pada Al-Qur'an sejak dini.</p>
             </div>
             <div>
