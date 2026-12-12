@@ -15,7 +15,7 @@
             <h1>Tumbuh berakhlak, dekat dengan Al-Qur'an</h1>
             <p class="lead">{{ config('tpaq.nama') }} membina santri dari SD kelas 1 sampai dewasa di {{ config('tpaq.lokasi') }}. Belajar setiap Senin sampai Jumat, mulai pukul 16.50 WITA.</p>
             <div class="aksi">
-                <a class="tombol emas besar" href="{{ route('pendaftaran') }}">Daftar sekarang <x-ikon n="panah" u="18" /></a>
+                <a class="tombol emas besar" href="{{ route('daftar') }}">Daftar sekarang <x-ikon n="panah" u="18" /></a>
                 <a class="tombol transparan besar" href="#program">Lihat program</a>
             </div>
         </div>
@@ -96,7 +96,8 @@
         <p>Lihat syarat dan cara mendaftar, atau hubungi pengurus kami.</p>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <a class="tombol emas" href="{{ route('pendaftaran') }}">Info pendaftaran</a>
+        <a class="tombol emas" href="{{ route('daftar') }}">Daftar online</a>
+        <a class="tombol transparan" href="{{ route('pendaftaran') }}">Syarat pendaftaran</a>
         <a class="tombol transparan" href="{{ route('kontak') }}">Hubungi kami</a>
     </div>
 </section>

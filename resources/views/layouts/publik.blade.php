@@ -21,7 +21,7 @@
             <a href="{{ route('beranda') }}" class="{{ $r === 'beranda' ? 'aktif' : '' }}">Beranda</a>
             <a href="{{ route('tentang') }}" class="{{ $r === 'tentang' ? 'aktif' : '' }}">Tentang</a>
             <a href="{{ route('pengumuman') }}" class="{{ str_starts_with($r, 'pengumuman') ? 'aktif' : '' }}">Pengumuman</a>
-            <a href="{{ route('pendaftaran') }}" class="{{ $r === 'pendaftaran' ? 'aktif' : '' }}">Pendaftaran</a>
+            <a href="{{ route('pendaftaran') }}" class="{{ $r === 'pendaftaran' || str_starts_with($r, 'daftar') ? 'aktif' : '' }}">Pendaftaran</a>
             <a href="{{ route('kontak') }}" class="{{ $r === 'kontak' ? 'aktif' : '' }}">Kontak</a>
             @auth
                 <a class="tombol-nav" href="{{ route('dasbor') }}">Dasbor</a>
@@ -60,7 +60,7 @@
                 <strong>Tautan</strong>
                 <ul style="margin-top:6px">
                     <li><a href="{{ route('pendaftaran') }}">Cara mendaftar</a></li>
-                    <li><a href="/berkas/formulir-pendaftaran-tpaq-al-hijrah.docx" download>Unduh formulir</a></li>
+                    <li><a href="{{ route('daftar') }}">Formulir pendaftaran online</a></li>
                     <li><a href="{{ route('tata-tertib') }}">Tata tertib santri</a></li>
                     <li><a href="{{ route('pengumuman') }}">Pengumuman</a></li>
                     <li><a href="{{ route('kontak') }}">Kontak dan FAQ</a></li>

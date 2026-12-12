@@ -46,7 +46,8 @@
                 <tr><th>{{ $label }}</th><td>
                     <strong>{{ $santri->{'nama_'.$o} ?: '-' }}</strong>
                     @if($santri->{'nama_'.$o})
-                        <div class="kecil abu">{{ $ttl($santri->{'tempat_lahir_'.$o}, $santri->{'tanggal_lahir_'.$o}) }}{{ $santri->{'pekerjaan_'.$o} ? ' · '.$santri->{'pekerjaan_'.$o} : '' }}</div>
+                        @php($rinci = collect([$ttl($santri->{'tempat_lahir_'.$o}, $santri->{'tanggal_lahir_'.$o}), $santri->{'pekerjaan_'.$o}])->reject(fn ($x) => ! $x || $x === '-')->implode(' · '))
+                        @if($rinci)<div class="kecil abu">{{ $rinci }}</div>@endif
                         @if($santri->{'alamat_'.$o})<div class="kecil abu">{{ $santri->{'alamat_'.$o} }}</div>@endif
                     @endif
                 </td></tr>

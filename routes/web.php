@@ -5,12 +5,14 @@ use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\HalamanController;
 use App\Http\Controllers\Admin\KelompokController;
 use App\Http\Controllers\Admin\LiburController;
+use App\Http\Controllers\Admin\PendaftarController;
 use App\Http\Controllers\Admin\PengumumanController;
 use App\Http\Controllers\Admin\ImporSantriController;
 use App\Http\Controllers\Admin\SantriController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DasborController;
+use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\PublikController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\SppController;
@@ -20,6 +22,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublikController::class, 'beranda'])->name('beranda');
 Route::get('/tentang', [PublikController::class, 'halaman'])->defaults('slug', 'tentang')->name('tentang');
 Route::get('/pendaftaran', [PublikController::class, 'halaman'])->defaults('slug', 'pendaftaran')->name('pendaftaran');
+Route::get('/daftar', [PendaftaranController::class, 'form'])->name('daftar');
+Route::post('/daftar', [PendaftaranController::class, 'kirim'])->middleware('throttle:20,60')->name('daftar.kirim');
+Route::get('/daftar/terkirim', [PendaftaranController::class, 'terkirim'])->name('daftar.terkirim');
 Route::get('/tata-tertib', [PublikController::class, 'halaman'])->defaults('slug', 'tata-tertib')->name('tata-tertib');
 Route::get('/kontak', [PublikController::class, 'kontak'])->name('kontak');
 Route::get('/pengumuman', [PublikController::class, 'pengumuman'])->name('pengumuman');
@@ -69,6 +74,11 @@ Route::middleware(['auth', 'peran:admin,ustadz,bendahara'])->group(function () {
 
     // Admin
     Route::middleware('peran:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('pendaftar', [PendaftarController::class, 'index'])->name('pendaftar.index');
+        Route::get('pendaftar/{pendaftar}', [PendaftarController::class, 'show'])->name('pendaftar.show');
+        Route::get('pendaftar/{pendaftar}/foto', [PendaftarController::class, 'foto'])->name('pendaftar.foto');
+        Route::post('pendaftar/{pendaftar}/terima', [PendaftarController::class, 'terima'])->name('pendaftar.terima');
+        Route::post('pendaftar/{pendaftar}/tolak', [PendaftarController::class, 'tolak'])->name('pendaftar.tolak');
         Route::get('santri-impor', [ImporSantriController::class, 'form'])->name('santri.impor');
         Route::get('santri-impor/template', [ImporSantriController::class, 'template'])->name('santri.impor.template');
         Route::post('santri-impor', [ImporSantriController::class, 'pratinjau'])->name('santri.impor.pratinjau');

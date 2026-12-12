@@ -27,10 +27,10 @@ class DatabaseSeeder extends Seeder
             'pendaftaran' => ['Pendaftaran', <<<'MD'
 ## Syarat pendaftaran
 
-1. Mengisi formulir pendaftaran selengkap-lengkapnya dan dapat dipertanggungjawabkan kebenarannya.
+1. Mengisi [formulir pendaftaran online](/daftar) selengkap-lengkapnya dan dapat dipertanggungjawabkan kebenarannya.
 2. Melampirkan fotokopi akte kelahiran dan kartu keluarga.
-3. Menyerahkan foto murid ukuran 2x3.
-4. Orang tua/wali menandatangani surat persetujuan yang ada di formulir.
+3. Foto murid ukuran 2x3 (bisa diunggah di formulir).
+4. Orang tua/wali menyetujui surat persetujuan di akhir formulir.
 
 ## Data yang diisi di formulir
 
@@ -48,7 +48,9 @@ SPP Rp100.000 per bulan, dibayar paling lambat tanggal 28 setiap bulan.
 
 ## Cara mendaftar
 
-Unduh formulir di bawah, isi, lalu serahkan bersama berkas ke pengurus di Masjid Al-Hijrah, Baruga, Kendari. Formulir juga bisa diambil langsung di TPAQ.
+1. Isi [formulir pendaftaran online](/daftar) dari HP.
+2. Pengurus memeriksa dan menghubungi Anda lewat WhatsApp.
+3. Serahkan fotokopi akte kelahiran dan kartu keluarga ke pengurus di Masjid Al-Hijrah, Baruga, Kendari.
 
 Sebelum mendaftar, mohon baca [Tata Tertib Santri](/tata-tertib).
 MD],
@@ -68,7 +70,7 @@ Rp100.000 per bulan, dibayar paling lambat tanggal 28. Bulan libur penuh tidak d
 
 **Apa yang perlu dibawa saat mendaftar?**
 
-Formulir yang sudah diisi, fotokopi akte kelahiran, fotokopi kartu keluarga, dan foto 2x3.
+Daftar lewat formulir online di situs ini, lalu serahkan fotokopi akte kelahiran, fotokopi kartu keluarga, dan foto 2x3.
 
 **Bagaimana jika santri tidak bisa hadir?**
 

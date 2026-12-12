@@ -33,6 +33,7 @@ class DasborController extends Controller
             $data['jumlahSantri'] = Santri::aktif()->count();
             $data['jumlahKelompok'] = Kelompok::aktif()->count();
             $data['hariKegiatan'] = today()->isWeekday();
+            $data['pendaftarBaru'] = \App\Models\Pendaftar::where('status', 'baru')->count();
         }
 
         if ($user->is_admin || $user->is_bendahara) {

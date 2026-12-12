@@ -135,37 +135,10 @@ class SantriController extends Controller
 
     private function validasi(Request $request, ?Santri $santri = null): array
     {
-        $teks = fn (int $maks) => ['nullable', 'string', 'max:'.$maks];
-        $tgl = ['nullable', 'date_format:Y-m-d', 'before:today'];
-
-        $data = $request->validate([
-            'nama' => ['required', 'string', 'max:100'],
-            'jenis_kelamin' => ['required', Rule::in(['L', 'P'])],
-            'tempat_lahir' => $teks(100),
-            'tanggal_lahir' => $tgl,
-            'anak_ke' => ['nullable', 'integer', 'min:1', 'max:30'],
-            'dari_bersaudara' => ['nullable', 'integer', 'min:1', 'max:30', 'gte:anak_ke'],
-            'alamat' => $teks(255),
-            'nama_ayah' => $teks(100), 'tempat_lahir_ayah' => $teks(100), 'tanggal_lahir_ayah' => $tgl,
-            'pekerjaan_ayah' => $teks(100), 'alamat_ayah' => $teks(255),
-            'nama_ibu' => $teks(100), 'tempat_lahir_ibu' => $teks(100), 'tanggal_lahir_ibu' => $tgl,
-            'pekerjaan_ibu' => $teks(100), 'alamat_ibu' => $teks(255),
-            'nama_wali' => $teks(100),
-            'wa_wali' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+ \-]+$/'],
+        $data = $request->validate(Santri::aturanDataDiri() + [
             'tanggal_masuk' => ['required', 'date_format:Y-m-d'],
             'status' => ['required', Rule::in(array_keys(Santri::STATUS))],
-            'foto' => ['nullable', 'image', 'max:10240'],
-        ], [
-            'wa_wali.regex' => 'No. WA hanya boleh berisi angka.',
-            'dari_bersaudara.gte' => '"Dari ... bersaudara" tidak boleh lebih kecil dari "anak ke".',
-            'foto.image' => 'Foto harus berupa gambar (JPG atau PNG).',
-            'foto.max' => 'Ukuran foto maksimal 10 MB.',
-        ], [
-            'jenis_kelamin' => 'jenis kelamin', 'tempat_lahir' => 'tempat lahir', 'tanggal_lahir' => 'tanggal lahir',
-            'anak_ke' => 'anak ke', 'dari_bersaudara' => 'jumlah bersaudara',
-            'tanggal_lahir_ayah' => 'tanggal lahir ayah', 'tanggal_lahir_ibu' => 'tanggal lahir ibu',
-            'nama_wali' => 'nama wali', 'wa_wali' => 'no. WA orang tua/wali', 'tanggal_masuk' => 'tanggal masuk',
-        ]);
+        ], Santri::pesanDataDiri(), Santri::atributDataDiri());
 
         $data['berkas_akta'] = $request->boolean('berkas_akta');
         $data['berkas_kk'] = $request->boolean('berkas_kk');

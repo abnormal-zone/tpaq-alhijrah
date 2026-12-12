@@ -15,9 +15,9 @@
     </div>
     @if($halaman->slug === 'pendaftaran')
         <div class="ajakan" style="margin-top:4px">
-            <div><h2>Formulir pendaftaran</h2><p>Unduh, cetak, isi, lalu serahkan bersama fotokopi akte, KK, dan foto 2x3.</p></div>
+            <div><h2>Daftar online</h2><p>Isi formulir langsung dari HP. Sekitar 5 menit, tanpa perlu mencetak.</p></div>
             <div style="display:flex;gap:10px;flex-wrap:wrap">
-                <a class="tombol emas" href="/berkas/formulir-pendaftaran-tpaq-al-hijrah.docx" download><x-ikon n="unduh" u="18" /> Unduh formulir (Word)</a>
+                <a class="tombol emas" href="{{ route('daftar') }}"><x-ikon n="dokumen" u="18" /> Isi formulir online</a>
                 <a class="tombol transparan" href="{{ route('tata-tertib') }}">Tata tertib santri</a>
             </div>
         </div>

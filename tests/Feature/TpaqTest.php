@@ -45,8 +45,8 @@ class TpaqTest extends TestCase
             $this->get($url)->assertOk();
         }
         $this->get('/tata-tertib')->assertSee('langsung dikeluarkan');
-        $this->get('/pendaftaran')->assertSee('formulir-pendaftaran-tpaq-al-hijrah.docx')->assertSee('fotokopi akte kelahiran');
-        $this->assertFileExists(public_path('berkas/formulir-pendaftaran-tpaq-al-hijrah.docx'));
+        $this->get('/pendaftaran')->assertSee('Isi formulir online')->assertSee('fotokopi akte kelahiran');
+        $this->get('/daftar')->assertOk()->assertSee('Persetujuan orang tua/wali');
     }
 
     public function test_login_dan_batas_percobaan(): void
@@ -373,5 +373,46 @@ class TpaqTest extends TestCase
         $this->actingAs($admin)->put('/admin/santri/'.$s->id, [
             'nama' => 'Ahmad Fauzan', 'jenis_kelamin' => 'L', 'anak_ke' => 4, 'dari_bersaudara' => 3, 'tanggal_masuk' => '2026-12-01', 'status' => 'aktif',
         ])->assertSessionHasErrors('dari_bersaudara');
+    }
+
+    public function test_pendaftaran_online_diterima_jadi_santri(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $admin = $this->user(['is_admin' => true]);
+        $k = Kelompok::create(['nama' => 'Kelompok A', 'program' => 'x', 'status' => 'aktif']);
+        $isian = [
+            'nama' => 'Nur Aisyah', 'jenis_kelamin' => 'P', 'tempat_lahir' => 'Kendari', 'tanggal_lahir' => '2017-05-05',
+            'anak_ke' => 1, 'dari_bersaudara' => 2, 'nama_ayah' => 'Rahmat', 'nama_ibu' => 'Sitti', 'wa_wali' => '081377778888',
+            'foto' => \Illuminate\Http\UploadedFile::fake()->image('f.jpg', 400, 600),
+        ];
+
+        // Tanpa persetujuan dan tanpa WA ditolak.
+        $this->post('/daftar', array_merge($isian, ['wa_wali' => '']))->assertSessionHasErrors(['setuju', 'wa_wali']);
+        // Bot yang mengisi kolom jebakan tidak menyimpan apa pun.
+        $this->post('/daftar', $isian + ['setuju' => '1', 'situs_web' => 'http://spam'])->assertRedirect('/daftar/terkirim');
+        $this->assertSame(0, \App\Models\Pendaftar::count());
+
+        $this->post('/daftar', $isian + ['setuju' => '1'])->assertRedirect('/daftar/terkirim');
+        $p = \App\Models\Pendaftar::firstOrFail();
+        $this->assertSame(['baru', 'Rahmat'], [$p->status, $p->nama_ayah]);
+        $this->assertNull(Santri::where('nama', 'Nur Aisyah')->first());
+
+        // Hanya admin yang bisa melihat dan memproses.
+        $this->actingAs($this->user(['is_ustadz' => true, 'is_bendahara' => true]))->get('/admin/pendaftar')->assertForbidden();
+        $this->actingAs($admin)->get('/dasbor')->assertSee('1 pendaftar baru');
+        $this->actingAs($admin)->get('/admin/pendaftar')->assertOk()->assertSee('Nur Aisyah');
+        $this->actingAs($admin)->get('/admin/pendaftar/'.$p->id)->assertOk()->assertSee('1 dari 2 bersaudara');
+        $this->actingAs($admin)->get('/admin/pendaftar/'.$p->id.'/foto')->assertOk();
+
+        $this->actingAs($admin)->post('/admin/pendaftar/'.$p->id.'/terima', ['kelompok_id' => $k->id, 'tanggal_masuk' => '2027-01-01'])->assertRedirect();
+        $s = Santri::where('nama', 'Nur Aisyah')->firstOrFail();
+        $this->assertSame(['aktif', 'Kendari', 'Sitti', '081377778888', '2017-05-05'], [$s->status, $s->tempat_lahir, $s->nama_ibu, $s->wa_wali, $s->tanggal_lahir->toDateString()]);
+        $this->assertSame($k->id, $s->keanggotaanAktif->kelompok_id);
+        \Illuminate\Support\Facades\Storage::disk('local')->assertExists($s->foto);
+        $this->assertSame(['diterima', $s->id], [$p->fresh()->status, $p->fresh()->santri_id]);
+
+        // Tidak bisa diterima dua kali.
+        $this->actingAs($admin)->post('/admin/pendaftar/'.$p->id.'/terima', ['tanggal_masuk' => '2027-01-01'])->assertStatus(409);
+        $this->assertSame(1, Santri::count());
     }
 }

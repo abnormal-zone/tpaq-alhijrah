@@ -27,6 +27,9 @@
 @endisset
 
 @isset($belumAbsen)
+    @if($pendaftarBaru)
+        <a class="pesan info" href="{{ route('admin.pendaftar.index') }}" style="text-decoration:none"><x-ikon n="dokumen" /> <div><strong>{{ $pendaftarBaru }} pendaftar baru</strong> dari formulir online menunggu diperiksa.</div></a>
+    @endif
     <div class="grid grid-4" style="margin-top:4px">
         <div class="statistik"><span class="lingkar"><x-ikon n="pengguna" /></span><div class="angka">{{ $jumlahSantri }}</div><div class="ket">Santri aktif</div></div>
         <div class="statistik"><span class="lingkar biru"><x-ikon n="kelompok" /></span><div class="angka">{{ $jumlahKelompok }}</div><div class="ket">Kelompok aktif</div></div>

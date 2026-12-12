@@ -22,6 +22,8 @@
     if ($u->punyaPeran('admin', 'bendahara')) $menu[] = ['spp.index', 'SPP', 'dompet', str_starts_with($r, 'spp.'), null];
     if ($u->is_admin) {
         $menu[] = ['admin.santri.index', 'Santri', 'pengguna', str_starts_with($r, 'admin.santri'), 'Kelola'];
+        $baru = \App\Models\Pendaftar::where('status', 'baru')->count();
+        $menu[] = ['admin.pendaftar.index', 'Pendaftar'.($baru ? ' ('.$baru.')' : ''), 'dokumen', str_starts_with($r, 'admin.pendaftar'), 'Kelola'];
         $menu[] = ['admin.kelompok.index', 'Kelompok', 'kelompok', str_starts_with($r, 'admin.kelompok'), 'Kelola'];
         $menu[] = ['admin.pengumuman.index', 'Pengumuman', 'toa', str_starts_with($r, 'admin.pengumuman'), 'Kelola'];
         $menu[] = ['admin.halaman.index', 'Halaman situs', 'dokumen', str_starts_with($r, 'admin.halaman'), 'Pengaturan'];
