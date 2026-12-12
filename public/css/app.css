@@ -168,7 +168,7 @@ main { padding: 22px 0 48px; }
 .tombol.penuh { display: flex; width: 100%; }
 .tombol.besar { padding: 14px 20px; font-size: 1.05rem; }
 label { display: block; font-weight: 650; margin-bottom: 5px; font-size: .92rem; color: var(--hijau-gelap); }
-input:not([type]), input[type=tel], input[type=email], input[type=text], input[type=password], input[type=date], input[type=month], input[type=number],
+input:not([type]), input[type=tel], input[type=email], input[type=text], input[type=password], input[type=date], input[type=time], input[type=month], input[type=number],
 input[type=search], input[type=datetime-local], input[type=file], select, textarea {
   width: 100%; padding: 11px 13px; font-size: 1rem; border: 1px solid #ccd8d3; border-radius: 10px;
   background: var(--putih); color: var(--teks); font-family: inherit; transition: border-color .15s, box-shadow .15s;
@@ -355,3 +355,23 @@ details > summary { cursor: pointer; font-weight: 650; }
 .isi-pesan { padding: 0 16px 12px 58px; }
 .isi-pesan summary { cursor: pointer; font-size: .85rem; color: var(--hijau); font-weight: 600; }
 .isi-pesan pre { white-space: pre-wrap; font-family: inherit; font-size: .9rem; background: #e7f6ee; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+
+/* Absen ustadz */
+.absen-kartu { text-align: center; padding: 28px 18px; }
+.absen-kartu h2 { margin: 12px 0 4px; }
+.absen-kartu .lingkar.besar { width: 76px; height: 76px; margin: 0 auto; background: #eef1f0; color: var(--abu); }
+.absen-kartu .lingkar.besar.ok { background: var(--hijau-muda); color: var(--hijau); }
+.tombol-absen { width: 150px; height: 150px; border-radius: 50%; border: 0; margin: 4px auto 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: radial-gradient(circle at 30% 25%, #2fb58c, var(--hijau) 55%, var(--hijau-tua)); color: #fff; font-family: inherit; font-weight: 800; font-size: 1.35rem; line-height: 1; cursor: pointer;
+  box-shadow: 0 0 0 10px var(--hijau-muda), 0 12px 28px rgba(13,90,74,.35); }
+.tombol-absen:disabled { opacity: .6; cursor: wait; }
+.baris-rekap { border-bottom: 1px solid var(--garis); }
+.baris-rekap:last-child { border-bottom: 0; }
+.baris-rekap > summary { list-style: none; cursor: pointer; border: 0; }
+.baris-rekap > summary::-webkit-details-marker { display: none; }
+.kalender-hadir { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; padding: 0 16px 14px; }
+.kalender-hadir .hr { height: 38px; border-radius: 9px; border: 1px solid var(--garis); background: var(--putih); font-family: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; color: var(--abu); }
+.kalender-hadir .hr.hadir { background: var(--hijau-muda); border-color: #bfe0d2; color: var(--hijau-tua); }
+.kalender-hadir .hr.izin, .kalender-hadir .hr.sakit { background: var(--kuning-muda); border-color: #f1dc9c; color: #6b4f00; }
+.kalender-hadir .hr.alpa { background: var(--merah-muda); border-color: #f3c4bf; color: var(--merah); }
+.kalender-hadir .hr.tk { border-style: dashed; border-color: #e7a59e; }

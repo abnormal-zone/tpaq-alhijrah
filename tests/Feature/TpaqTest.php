@@ -467,4 +467,44 @@ class TpaqTest extends TestCase
 
         $this->actingAs($admin)->get('/admin/santri/'.$s1->id)->assertSee('Iqro 3 hal. 12');
     }
+
+    public function test_absen_ustadz_hanya_di_area_masjid(): void
+    {
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-14 17:00:00')); // Senin
+        $u = $this->user(['is_ustadz' => true]);
+        $admin = $this->user(['is_admin' => true]);
+        $titik = ['lat' => -4.0105, 'lng' => 122.5155];
+
+        // Titik masjid belum diatur.
+        $this->actingAs($u)->post('/kehadiran', $titik + ['akurasi' => 10])->assertSessionHasErrors('lokasi');
+
+        $this->actingAs($u)->post('/admin/kehadiran-ustadz/pengaturan', [])->assertForbidden();
+        $this->actingAs($admin)->post('/admin/kehadiran-ustadz/pengaturan', [
+            'masjid_lat' => $titik['lat'], 'masjid_lng' => $titik['lng'], 'absen_radius' => 100, 'absen_jam_mulai' => '16:30', 'absen_jam_selesai' => '19:30',
+        ])->assertSessionHasNoErrors();
+
+        // Sekitar 300 m dari masjid: ditolak. GPS tidak akurat: ditolak.
+        $this->actingAs($u)->post('/kehadiran', ['lat' => -4.0132, 'lng' => 122.5155, 'akurasi' => 10])->assertSessionHasErrors('lokasi');
+        $this->actingAs($u)->post('/kehadiran', $titik + ['akurasi' => 500])->assertSessionHasErrors('lokasi');
+        $this->assertSame(0, \App\Models\KehadiranUstadz::count());
+
+        // Sekitar 40 m: diterima, sekali sehari.
+        $this->actingAs($u)->post('/kehadiran', ['lat' => -4.01086, 'lng' => 122.5155, 'akurasi' => 15])->assertSessionHasNoErrors();
+        $k = \App\Models\KehadiranUstadz::firstOrFail();
+        $this->assertSame(['hadir', '17:00:00'], [$k->status, $k->jam]);
+        $this->assertEqualsWithDelta(40, $k->jarak, 3);
+        $this->actingAs($u)->post('/kehadiran', $titik + ['akurasi' => 10])->assertSessionHasErrors('lokasi');
+        $this->actingAs($u)->get('/kehadiran')->assertSee('Tercatat pukul 17:00');
+
+        // Di luar jam absen.
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-15 12:00:00'));
+        $this->actingAs($u)->post('/kehadiran', $titik + ['akurasi' => 10])->assertSessionHasErrors('lokasi');
+
+        // Admin melihat rekap dan mengoreksi.
+        $this->actingAs($admin)->get('/admin/kehadiran-ustadz?bulan=2026-12')->assertOk()->assertSee('Hadir 1');
+        $this->actingAs($admin)->post('/admin/kehadiran-ustadz/koreksi', ['user_id' => $u->id, 'tanggal' => '2026-12-11', 'status' => 'izin', 'catatan' => 'Acara keluarga'])->assertSessionHasNoErrors();
+        $this->assertSame('izin', \App\Models\KehadiranUstadz::where('tanggal', '2026-12-11')->value('status'));
+        $this->actingAs($admin)->get('/admin/kehadiran-ustadz?bulan=2026-12')->assertSee('Izin 1');
+        $this->actingAs($u)->get('/admin/kehadiran-ustadz')->assertForbidden();
+    }
 }

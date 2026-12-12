@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\HalamanController;
 use App\Http\Controllers\Admin\KelompokController;
 use App\Http\Controllers\Admin\LiburController;
 use App\Http\Controllers\Admin\PendaftarController;
+use App\Http\Controllers\Admin\KehadiranUstadzController;
+use App\Http\Controllers\KehadiranController;
 use App\Http\Controllers\Admin\PesanWaController;
 use App\Http\Controllers\PerkembanganController;
 use App\Http\Controllers\Admin\PengumumanController;
@@ -59,6 +61,12 @@ Route::middleware(['auth', 'peran:admin,ustadz,bendahara'])->group(function () {
         Route::get('/rekap/santri/{santri}', [AbsensiController::class, 'rekapSantri'])->name('rekap.santri');
     });
 
+    // Absen kehadiran ustadz sendiri (berbasis lokasi)
+    Route::middleware('peran:ustadz')->prefix('kehadiran')->name('kehadiran.')->group(function () {
+        Route::get('/', [KehadiranController::class, 'index'])->name('index');
+        Route::post('/', [KehadiranController::class, 'hadir'])->middleware('throttle:20,1')->name('hadir');
+    });
+
     // Perkembangan belajar: ustadz (kelompok sendiri) dan admin
     Route::middleware('peran:admin,ustadz')->prefix('perkembangan')->name('perkembangan.')->group(function () {
         Route::get('/', [PerkembanganController::class, 'index'])->name('index');
@@ -83,6 +91,9 @@ Route::middleware(['auth', 'peran:admin,ustadz,bendahara'])->group(function () {
 
     // Admin
     Route::middleware('peran:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('kehadiran-ustadz', [KehadiranUstadzController::class, 'index'])->name('kehadiran.index');
+        Route::post('kehadiran-ustadz/koreksi', [KehadiranUstadzController::class, 'koreksi'])->name('kehadiran.koreksi');
+        Route::post('kehadiran-ustadz/pengaturan', [KehadiranUstadzController::class, 'pengaturan'])->name('kehadiran.pengaturan');
         Route::get('pesan', [PesanWaController::class, 'index'])->name('pesan.index');
         Route::get('pesan/buat', [PesanWaController::class, 'create'])->name('pesan.create');
         Route::post('pesan', [PesanWaController::class, 'store'])->name('pesan.store');
