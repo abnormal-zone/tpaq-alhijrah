@@ -1,0 +1,91 @@
+# Tes, bangun, lalu kirim aplikasi ke hosting lewat FTP setiap ada push ke main.
+# Rahasia yang perlu diisi di GitHub (Settings > Secrets and variables > Actions):
+#   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
+# Variabel (tab Variables): DEPLOY_AKTIF = true setelah hosting siap. Sebelum itu hanya tes yang jalan.
+
+name: Tes dan pasang
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  tes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, exif, pdo_sqlite, mbstring
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test
+
+  pasang:
+    needs: tes
+    if: vars.DEPLOY_AKTIF == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Pasang paket produksi
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress
+
+      - name: Susun folder untuk hosting
+        run: |
+          mkdir -p build/tpaq-app build/public_html
+          # Kode aplikasi (tanpa folder public, tes, dan file lokal)
+          rsync -a ./ build/tpaq-app/ \
+            --exclude '.git' --exclude '.github' --exclude 'build' --exclude 'tests' \
+            --exclude 'public' --exclude 'deploy' --exclude 'node_modules' \
+            --exclude '.env' --exclude '.env.*' --exclude 'database/*.sqlite' \
+            --exclude 'phpunit.xml' --exclude 'bootstrap/cache/*.php' \
+            --exclude 'storage/logs/*.log' --exclude 'storage/framework/sessions/*' \
+            --exclude 'storage/framework/views/*.php' --exclude 'storage/framework/cache/data/*' \
+            --exclude 'storage/app/private/*' --exclude 'storage/app/backup/*'
+          # Folder kosong yang wajib ada di hosting (FTP tidak membuat folder kosong)
+          for d in storage/framework/sessions storage/framework/views storage/framework/cache/data \
+                   storage/logs storage/app/private storage/app/backup bootstrap/cache; do
+            mkdir -p "build/tpaq-app/$d" && touch "build/tpaq-app/$d/.keep"
+          done
+          # Isi public_html
+          cp -r public/. build/public_html/
+          cp deploy/public_html/index.php build/public_html/index.php
+          # Penanda: cron di hosting menjalankan migrasi dan cache satu kali
+          echo "${GITHUB_SHA}" > build/tpaq-app/storage/app/deploy-pending
+
+      - name: Kirim kode aplikasi
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./build/tpaq-app/
+          server-dir: ./tpaq-app/
+          state-name: .ftp-deploy-sync-state.json
+          exclude: |
+            **/.git*
+            **/.git*/**
+
+      - name: Kirim isi public_html
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./build/public_html/
+          server-dir: ./public_html/
+          state-name: .ftp-deploy-sync-state.json

@@ -1,0 +1,83 @@
+<?php
+
+use App\Http\Controllers\AbsensiController;
+use App\Http\Controllers\Admin\AuditController;
+use App\Http\Controllers\Admin\HalamanController;
+use App\Http\Controllers\Admin\KelompokController;
+use App\Http\Controllers\Admin\LiburController;
+use App\Http\Controllers\Admin\PengumumanController;
+use App\Http\Controllers\Admin\SantriController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DasborController;
+use App\Http\Controllers\PublikController;
+use App\Http\Controllers\SetupController;
+use App\Http\Controllers\SppController;
+use Illuminate\Support\Facades\Route;
+
+// Situs publik
+Route::get('/', [PublikController::class, 'beranda'])->name('beranda');
+Route::get('/tentang', [PublikController::class, 'halaman'])->defaults('slug', 'tentang')->name('tentang');
+Route::get('/pendaftaran', [PublikController::class, 'halaman'])->defaults('slug', 'pendaftaran')->name('pendaftaran');
+Route::get('/kontak', [PublikController::class, 'kontak'])->name('kontak');
+Route::get('/pengumuman', [PublikController::class, 'pengumuman'])->name('pengumuman');
+Route::get('/pengumuman/{pengumuman}', [PublikController::class, 'pengumumanDetail'])->name('pengumuman.detail');
+Route::get('/gambar/pengumuman/{pengumuman}', [PublikController::class, 'gambarPengumuman'])->name('pengumuman.gambar');
+
+// Pemasangan awal: membuat akun admin pertama
+Route::get('/pasang', [SetupController::class, 'form'])->name('pasang');
+Route::post('/pasang', [SetupController::class, 'simpan'])->middleware('throttle:5,1');
+
+// Login
+Route::middleware('guest')->group(function () {
+    Route::get('/masuk', [AuthController::class, 'form'])->name('login');
+    Route::post('/masuk', [AuthController::class, 'masuk']);
+});
+Route::post('/keluar', [AuthController::class, 'keluar'])->middleware('auth')->name('keluar');
+
+Route::middleware(['auth', 'peran:admin,ustadz,bendahara'])->group(function () {
+    Route::get('/dasbor', [DasborController::class, 'index'])->name('dasbor');
+    Route::get('/akun/password', [AuthController::class, 'formPassword'])->name('password');
+    Route::post('/akun/password', [AuthController::class, 'gantiPassword']);
+    Route::get('/info/{pengumuman}', [DasborController::class, 'pengumuman'])->name('info.detail');
+
+    // Absensi: ustadz (kelompok sendiri) dan admin
+    Route::middleware('peran:admin,ustadz')->prefix('absensi')->name('absensi.')->group(function () {
+        Route::get('/', [AbsensiController::class, 'index'])->name('index');
+        Route::get('/kelompok/{kelompok}', [AbsensiController::class, 'form'])->name('form');
+        Route::post('/kelompok/{kelompok}', [AbsensiController::class, 'simpan'])->name('simpan');
+        Route::get('/rekap/kelompok/{kelompok}', [AbsensiController::class, 'rekapKelompok'])->name('rekap.kelompok');
+        Route::get('/rekap/santri/{santri}', [AbsensiController::class, 'rekapSantri'])->name('rekap.santri');
+    });
+
+    // SPP: bendahara dan admin
+    Route::middleware('peran:admin,bendahara')->prefix('spp')->name('spp.')->group(function () {
+        Route::get('/', [SppController::class, 'index'])->name('index');
+        Route::get('/santri/{santri}', [SppController::class, 'santri'])->name('santri');
+        Route::post('/santri/{santri}/bayar', [SppController::class, 'bayar'])->name('bayar');
+        Route::post('/santri/{santri}/tagihan', [SppController::class, 'tambahTagihan'])->name('tagihan.tambah');
+        Route::get('/pembayaran/{pembayaran}', [SppController::class, 'pembayaran'])->name('pembayaran');
+        Route::get('/pembayaran/{pembayaran}/bukti', [SppController::class, 'bukti'])->name('bukti');
+        Route::post('/pembayaran/{pembayaran}/batal', [SppController::class, 'batal'])->name('batal');
+        Route::post('/tagihan/{tagihan}/batal', [SppController::class, 'batalTagihan'])->name('tagihan.batal');
+        Route::get('/tunggakan', [SppController::class, 'tunggakan'])->name('tunggakan');
+        Route::get('/laporan', [SppController::class, 'laporan'])->name('laporan');
+        Route::post('/buat-tagihan', [SppController::class, 'buatTagihan'])->name('buat-tagihan');
+    });
+
+    // Admin
+    Route::middleware('peran:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::resource('santri', SantriController::class)->except(['destroy'])->parameters(['santri' => 'santri']);
+        Route::post('santri/{santri}/pindah', [SantriController::class, 'pindah'])->name('santri.pindah');
+        Route::resource('kelompok', KelompokController::class)->except(['destroy', 'show'])->parameters(['kelompok' => 'kelompok']);
+        Route::resource('user', UserController::class)->except(['destroy', 'show'])->parameters(['user' => 'user']);
+        Route::resource('pengumuman', PengumumanController::class)->except(['show'])->parameters(['pengumuman' => 'pengumuman']);
+        Route::get('halaman', [HalamanController::class, 'index'])->name('halaman.index');
+        Route::get('halaman/{slug}', [HalamanController::class, 'edit'])->name('halaman.edit');
+        Route::put('halaman/{slug}', [HalamanController::class, 'update'])->name('halaman.update');
+        Route::get('libur', [LiburController::class, 'index'])->name('libur.index');
+        Route::post('libur', [LiburController::class, 'store'])->name('libur.store');
+        Route::delete('libur/{libur}', [LiburController::class, 'destroy'])->name('libur.destroy');
+        Route::get('audit', [AuditController::class, 'index'])->name('audit.index');
+    });
+});

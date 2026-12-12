@@ -1,0 +1,12 @@
+{
+  "name": "TPAQ Al-Hijrah",
+  "short_name": "TPAQ",
+  "start_url": "/dasbor",
+  "display": "standalone",
+  "background_color": "#f6f8f7",
+  "theme_color": "#0f6b4f",
+  "lang": "id",
+  "icons": [
+    { "src": "/ikon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

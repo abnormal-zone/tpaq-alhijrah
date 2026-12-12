@@ -1,0 +1,286 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Absensi;
+use App\Models\BulanLibur;
+use App\Models\Kelompok;
+use App\Models\Keanggotaan;
+use App\Models\LogAudit;
+use App\Models\Pembayaran;
+use App\Models\Santri;
+use App\Models\Sesi;
+use App\Models\Tagihan;
+use App\Models\User;
+use App\Services\TagihanService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class TpaqTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function user(array $peran = []): User
+    {
+        static $n = 0;
+        $n++;
+
+        return User::create(array_merge(['nama' => 'User '.$n, 'username' => 'u'.$n, 'password' => 'password123', 'aktif' => true], $peran));
+    }
+
+    private function santri(Kelompok $k, array $extra = []): Santri
+    {
+        $s = Santri::create(array_merge([
+            'nama' => 'Santri '.uniqid(), 'jenis_kelamin' => 'L', 'tanggal_masuk' => '2026-01-01', 'status' => 'aktif',
+        ], $extra));
+        Keanggotaan::create(['santri_id' => $s->id, 'kelompok_id' => $k->id, 'mulai' => $s->tanggal_masuk]);
+
+        return $s;
+    }
+
+    public function test_halaman_publik_terbuka(): void
+    {
+        $this->seed();
+        foreach (['/', '/tentang', '/pendaftaran', '/pengumuman', '/kontak', '/masuk'] as $url) {
+            $this->get($url)->assertOk();
+        }
+    }
+
+    public function test_login_dan_batas_percobaan(): void
+    {
+        $this->user(['username' => 'ali', 'is_admin' => true]);
+        $this->post('/masuk', ['username' => 'ali', 'password' => 'password123'])->assertRedirect('/dasbor');
+        $this->post('/keluar');
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/masuk', ['username' => 'ali', 'password' => 'salah']);
+        }
+        $this->post('/masuk', ['username' => 'ali', 'password' => 'password123'])->assertSessionHasErrors('username');
+    }
+
+    public function test_akun_nonaktif_tidak_bisa_login(): void
+    {
+        $this->user(['username' => 'off', 'is_ustadz' => true, 'aktif' => false]);
+        $this->post('/masuk', ['username' => 'off', 'password' => 'password123'])->assertSessionHasErrors('username');
+    }
+
+    public function test_pemasangan_hanya_saat_belum_ada_user(): void
+    {
+        config(['tpaq.setup_token' => 'token-rahasia']);
+        $this->get('/pasang')->assertOk();
+        $this->post('/pasang', ['token' => 'salah', 'nama' => 'A', 'username' => 'a', 'password' => 'password123', 'password_confirmation' => 'password123'])
+            ->assertSessionHasErrors('token');
+        $this->post('/pasang', ['token' => 'token-rahasia', 'nama' => 'A', 'username' => 'a', 'password' => 'password123', 'password_confirmation' => 'password123'])
+            ->assertRedirect('/dasbor');
+        $this->assertTrue(User::first()->is_admin);
+        $this->get('/pasang')->assertNotFound();
+    }
+
+    public function test_peran_dibatasi_di_server(): void
+    {
+        $ustadz = $this->user(['is_ustadz' => true]);
+        $bendahara = $this->user(['is_bendahara' => true]);
+
+        $this->actingAs($ustadz)->get('/spp')->assertForbidden();
+        $this->actingAs($ustadz)->get('/admin/santri')->assertForbidden();
+        $this->actingAs($bendahara)->get('/absensi')->assertForbidden();
+        $this->actingAs($bendahara)->get('/admin/santri')->assertForbidden();
+        $this->actingAs($bendahara)->get('/spp')->assertOk();
+    }
+
+    public function test_ustadz_hanya_kelompok_sendiri(): void
+    {
+        $u1 = $this->user(['is_ustadz' => true]);
+        $u2 = $this->user(['is_ustadz' => true]);
+        $k1 = Kelompok::create(['nama' => 'A', 'program' => 'Pembinaan Akhlak', 'ustadz_id' => $u1->id]);
+        $k2 = Kelompok::create(['nama' => 'B', 'program' => 'Pembinaan Akhlak', 'ustadz_id' => $u2->id]);
+
+        $this->actingAs($u1)->get("/absensi/kelompok/{$k1->id}")->assertOk();
+        $this->actingAs($u1)->get("/absensi/kelompok/{$k2->id}")->assertForbidden();
+        $this->actingAs($u1)->post("/absensi/kelompok/{$k2->id}", ['tanggal' => today()->toDateString()])->assertForbidden();
+    }
+
+    public function test_absensi_default_hadir_dan_bisa_dikoreksi(): void
+    {
+        $u = $this->user(['is_ustadz' => true]);
+        $k = Kelompok::create(['nama' => 'A', 'program' => 'Pembinaan Akhlak', 'ustadz_id' => $u->id]);
+        $s1 = $this->santri($k);
+        $s2 = $this->santri($k);
+        $this->santri($k, ['status' => 'cuti']);
+        $tgl = today()->toDateString();
+
+        $this->actingAs($u)->post("/absensi/kelompok/{$k->id}", [
+            'tanggal' => $tgl,
+            'status' => [$s1->id => 'H', $s2->id => 'S'],
+            'catatan' => [$s2->id => 'Demam'],
+        ])->assertRedirect();
+
+        $sesi = Sesi::first();
+        $this->assertSame($u->id, $sesi->ustadz_id);
+        $this->assertSame(2, $sesi->absensi()->count()); // santri cuti tidak ikut
+        $this->assertSame('S', Absensi::where('santri_id', $s2->id)->value('status'));
+
+        // Koreksi: tetap satu sesi
+        $this->actingAs($u)->post("/absensi/kelompok/{$k->id}", ['tanggal' => $tgl, 'status' => [$s2->id => 'I']]);
+        $this->assertSame(1, Sesi::count());
+        $this->assertSame('I', Absensi::where('santri_id', $s2->id)->value('status'));
+        $this->assertSame('H', Absensi::where('santri_id', $s1->id)->value('status'));
+    }
+
+    public function test_ustadz_tidak_boleh_koreksi_lebih_dari_7_hari(): void
+    {
+        $u = $this->user(['is_ustadz' => true]);
+        $admin = $this->user(['is_admin' => true]);
+        $k = Kelompok::create(['nama' => 'A', 'program' => 'Pembinaan Akhlak', 'ustadz_id' => $u->id]);
+        $this->santri($k);
+        $lama = today()->subDays(10)->toDateString();
+
+        $this->actingAs($u)->post("/absensi/kelompok/{$k->id}", ['tanggal' => $lama])->assertForbidden();
+        $this->actingAs($admin)->post("/absensi/kelompok/{$k->id}", ['tanggal' => $lama])->assertRedirect();
+    }
+
+    public function test_pindah_kelompok_menyimpan_riwayat(): void
+    {
+        $admin = $this->user(['is_admin' => true]);
+        $k1 = Kelompok::create(['nama' => 'A', 'program' => 'Pembinaan Akhlak']);
+        $k2 = Kelompok::create(['nama' => 'B', 'program' => 'Pembinaan Akhlak']);
+        $s = $this->santri($k1);
+
+        $this->actingAs($admin)->post("/admin/santri/{$s->id}/pindah", ['kelompok_id' => $k2->id, 'mulai' => '2026-06-01'])->assertRedirect();
+
+        $this->assertSame(2, $s->keanggotaan()->count());
+        $this->assertSame('2026-05-31', $s->keanggotaan()->where('kelompok_id', $k1->id)->first()->selesai->toDateString());
+        $this->assertTrue($k1->anggotaPada('2026-05-31')->contains($s));
+        $this->assertFalse($k1->anggotaPada('2026-06-01')->contains($s));
+        $this->assertTrue($k2->anggotaPada('2026-06-01')->contains($s));
+    }
+
+    public function test_tagihan_aktif_saja_tanpa_cuti_libur_dan_tidak_ganda(): void
+    {
+        $k = Kelompok::create(['nama' => 'A', 'program' => 'Pembinaan Akhlak']);
+        $aktif = $this->santri($k);
+        $this->santri($k, ['status' => 'cuti']);
+        $baru = $this->santri($k, ['tanggal_masuk' => '2026-03-15']);
+        $svc = app(TagihanService::class);
+
+        $this->assertSame(1, $svc->buatUntukBulan('2026-03')['dibuat']); // santri baru tengah bulan belum ditagih
+        $this->assertSame(0, $svc->buatUntukBulan('2026-03')['dibuat']); // tidak ganda
+        $this->assertSame(2, $svc->buatUntukBulan('2026-04')['dibuat']);
+        $this->assertSame(100000, Tagihan::where('santri_id', $aktif->id)->first()->nominal);
+
+        BulanLibur::create(['bulan' => '2026-05']);
+        $this->assertTrue($svc->buatUntukBulan('2026-05')['libur']);
+        $this->assertSame(0, Tagihan::where('bulan', '2026-05')->count());
+    }
+
+    public function test_tandai_libur_membatalkan_tagihan_belum_lunas(): void
+    {
+        $admin = $this->user(['is_admin' => true]);
+        $k = Kelompok::create(['nama' => 'A', 'program' => 'Pembinaan Akhlak']);
+        $this->santri($k);
+        app(TagihanService::class)->buatUntukBulan('2026-07');
+
+        $this->actingAs($admin)->post('/admin/libur', ['bulan' => '2026-07'])->assertRedirect();
+        $this->assertSame('batal', Tagihan::where('bulan', '2026-07')->value('status'));
+    }
+
+    public function test_bayar_beberapa_bulan_lalu_batalkan_dengan_audit(): void
+    {
+        $bend = $this->user(['is_bendahara' => true]);
+        $k = Kelompok::create(['nama' => 'A', 'program' => 'Pembinaan Akhlak']);
+        $s = $this->santri($k);
+        $svc = app(TagihanService::class);
+        $svc->buatUntukBulan('2026-01');
+        $svc->buatUntukBulan('2026-02');
+        $ids = Tagihan::pluck('id')->all();
+
+        $this->actingAs($bend)->post("/spp/santri/{$s->id}/bayar", [
+            'tagihan' => $ids, 'tanggal' => today()->toDateString(), 'cara_bayar' => 'tunai',
+        ])->assertRedirect();
+
+        $p = Pembayaran::first();
+        $this->assertSame(200000, $p->jumlah);
+        $this->assertSame(2, Tagihan::where('status', 'lunas')->count());
+
+        // Tidak bisa dibayar dua kali
+        $this->actingAs($bend)->post("/spp/santri/{$s->id}/bayar", [
+            'tagihan' => $ids, 'tanggal' => today()->toDateString(), 'cara_bayar' => 'tunai',
+        ])->assertSessionHasErrors('tagihan');
+        $this->assertSame(1, Pembayaran::count());
+
+        // Batal tanpa alasan ditolak
+        $this->actingAs($bend)->post("/spp/pembayaran/{$p->id}/batal", ['alasan' => ''])->assertSessionHasErrors('alasan');
+
+        $this->actingAs($bend)->post("/spp/pembayaran/{$p->id}/batal", ['alasan' => 'Salah pilih santri'])->assertRedirect();
+        $p->refresh();
+        $this->assertTrue($p->dibatalkan);
+        $this->assertSame(1, Pembayaran::count()); // tidak dihapus
+        $this->assertSame(2, Tagihan::where('status', 'belum')->count());
+        $this->assertTrue(LogAudit::where('model', 'Pembayaran')->where('aksi', 'ubah')->where('user_id', $bend->id)->exists());
+
+        $this->actingAs($bend)->get('/spp/tunggakan')->assertOk()->assertSee($s->nama);
+        $this->actingAs($bend)->get('/spp/laporan')->assertOk();
+    }
+
+    public function test_bukti_bayar_dikompres_dan_hanya_untuk_pengurus_spp(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $bend = $this->user(['is_bendahara' => true]);
+        $ustadz = $this->user(['is_ustadz' => true]);
+        $k = Kelompok::create(['nama' => 'A', 'program' => 'Pembinaan Akhlak']);
+        $s = $this->santri($k);
+        app(TagihanService::class)->buatUntukBulan('2026-01');
+
+        $this->actingAs($bend)->post("/spp/santri/{$s->id}/bayar", [
+            'tagihan' => Tagihan::pluck('id')->all(), 'tanggal' => today()->toDateString(), 'cara_bayar' => 'transfer',
+            'bukti' => \Illuminate\Http\UploadedFile::fake()->image('bukti.png', 3000, 2000),
+        ])->assertRedirect();
+
+        $p = Pembayaran::first();
+        $this->assertStringEndsWith('.jpg', $p->bukti);
+        $this->assertLessThanOrEqual(200 * 1024, \Illuminate\Support\Facades\Storage::disk('local')->size($p->bukti));
+        $this->actingAs($ustadz)->get("/spp/pembayaran/{$p->id}/bukti")->assertForbidden();
+    }
+
+    public function test_tagihan_lain_santri_tidak_bisa_dibayar_lewat_santri_lain(): void
+    {
+        $bend = $this->user(['is_bendahara' => true]);
+        $k = Kelompok::create(['nama' => 'A', 'program' => 'Pembinaan Akhlak']);
+        $s1 = $this->santri($k);
+        $s2 = $this->santri($k);
+        app(TagihanService::class)->buatUntukBulan('2026-01');
+        $t2 = Tagihan::where('santri_id', $s2->id)->first();
+
+        $this->actingAs($bend)->post("/spp/santri/{$s1->id}/bayar", [
+            'tagihan' => [$t2->id], 'tanggal' => today()->toDateString(), 'cara_bayar' => 'tunai',
+        ])->assertSessionHasErrors('tagihan');
+    }
+
+    public function test_pengumuman_internal_tidak_tampil_publik(): void
+    {
+        $admin = $this->user(['is_admin' => true]);
+        $this->actingAs($admin)->post('/admin/pengumuman', ['judul' => 'Publik satu', 'isi' => 'Isi', 'sasaran' => 'publik', 'status' => 'terbit']);
+        $this->actingAs($admin)->post('/admin/pengumuman', ['judul' => 'Rahasia pengajar', 'isi' => 'Isi', 'sasaran' => 'internal', 'status' => 'terbit']);
+        $this->actingAs($admin)->post('/admin/pengumuman', ['judul' => 'Masih draf', 'isi' => 'Isi', 'sasaran' => 'publik', 'status' => 'draf']);
+        $this->post('/keluar');
+
+        $this->get('/pengumuman')->assertSee('Publik satu')->assertDontSee('Rahasia pengajar')->assertDontSee('Masih draf');
+    }
+
+    public function test_semua_halaman_pengurus_terbuka_untuk_admin(): void
+    {
+        $this->seed(\Database\Seeders\DemoSeeder::class);
+        $admin = User::where('username', 'admin')->first();
+        $s = Santri::first();
+        $k = Kelompok::first();
+
+        foreach (['/dasbor', '/absensi', "/absensi/kelompok/{$k->id}", "/absensi/rekap/kelompok/{$k->id}", "/absensi/rekap/santri/{$s->id}",
+            '/spp', "/spp/santri/{$s->id}", '/spp/tunggakan', '/spp/laporan', '/admin/santri', "/admin/santri/{$s->id}",
+            '/admin/santri/create', "/admin/santri/{$s->id}/edit", '/admin/kelompok', '/admin/kelompok/create', '/admin/user',
+            '/admin/user/create', '/admin/pengumuman', '/admin/pengumuman/create', '/admin/halaman', '/admin/halaman/tentang',
+            '/admin/libur', '/admin/audit', '/akun/password'] as $url) {
+            $this->actingAs($admin)->get($url)->assertOk();
+        }
+        $this->actingAs($admin)->get('/spp/tunggakan?unduh=1')->assertOk();
+    }
+}
