@@ -25,7 +25,33 @@ use Throwable;
  */
 class ImporSantriController extends Controller
 {
-    public const KOLOM = ['Nama', 'L/P', 'Tanggal lahir', 'Alamat', 'Nama wali', 'No. WA wali', 'Kelompok', 'Tanggal masuk'];
+    /** Kolom template, urut seperti Formulir Pendaftaran. Kunci = nama kolom database. */
+    public const KOLOM = [
+        'nama' => 'Nama lengkap',
+        'jenis_kelamin' => 'L/P',
+        'tempat_lahir' => 'Tempat lahir',
+        'tanggal_lahir' => 'Tanggal lahir',
+        'anak_ke' => 'Anak ke',
+        'dari_bersaudara' => 'Dari (jumlah bersaudara)',
+        'alamat' => 'Alamat',
+        'nama_ayah' => 'Nama ayah',
+        'tempat_lahir_ayah' => 'Tempat lahir ayah',
+        'tanggal_lahir_ayah' => 'Tanggal lahir ayah',
+        'pekerjaan_ayah' => 'Pekerjaan ayah',
+        'alamat_ayah' => 'Alamat ayah',
+        'nama_ibu' => 'Nama ibu',
+        'tempat_lahir_ibu' => 'Tempat lahir ibu',
+        'tanggal_lahir_ibu' => 'Tanggal lahir ibu',
+        'pekerjaan_ibu' => 'Pekerjaan ibu',
+        'alamat_ibu' => 'Alamat ibu',
+        'wa_wali' => 'No. Tlp/WA orang tua',
+        'nama_wali' => 'Nama wali',
+        'kelompok' => 'Kelompok',
+        'tanggal_masuk' => 'Tanggal masuk',
+    ];
+
+    /** Nama judul lain yang juga dikenali. */
+    private const ALIAS = ['nama' => 'nama', 'jeniskelamin' => 'jenis_kelamin', 'nowawali' => 'wa_wali', 'nowa' => 'wa_wali', 'notlpwa' => 'wa_wali', 'dari' => 'dari_bersaudara'];
 
     public const MAKS_BARIS = 1000;
 
@@ -42,12 +68,13 @@ class ImporSantriController extends Controller
     public function template()
     {
         $opsi = new XlsxOptions();
-        $opsi->setColumnWidth(28, 1);
+        $opsi->setColumnWidth(28, 1, 8, 13);
         $opsi->setColumnWidth(6, 2);
-        $opsi->setColumnWidth(15, 3, 8);
-        $opsi->setColumnWidth(30, 4);
-        $opsi->setColumnWidth(22, 5, 7);
-        $opsi->setColumnWidth(18, 6);
+        $opsi->setColumnWidth(18, 3, 9, 11, 14, 16);
+        $opsi->setColumnWidth(15, 4, 10, 15, 21);
+        $opsi->setColumnWidth(9, 5, 6);
+        $opsi->setColumnWidth(30, 7, 12, 17);
+        $opsi->setColumnWidth(22, 18, 19, 20);
 
         $path = tempnam(sys_get_temp_dir(), 'tpl');
         $w = new XlsxWriter($opsi);
@@ -57,10 +84,10 @@ class ImporSantriController extends Controller
         $teks = (new Style())->withFormat('@');
 
         $w->getCurrentSheet()->setName('Santri');
-        $w->addRow(Row::fromValuesWithStyle(self::KOLOM, $judul));
+        $w->addRow(Row::fromValuesWithStyle(array_values(self::KOLOM), $judul));
         // Baris kosong berformat teks, supaya nomor WA tidak kehilangan angka 0 di depan.
         for ($i = 0; $i < 200; $i++) {
-            $w->addRow(Row::fromValuesWithStyle(array_fill(0, 8, ''), $teks));
+            $w->addRow(Row::fromValuesWithStyle(array_fill(0, count(self::KOLOM), ''), $teks));
         }
 
         $petunjuk = $w->addNewSheetAndMakeItCurrent()->setName('Petunjuk');
@@ -68,10 +95,11 @@ class ImporSantriController extends Controller
         $w->addRow(Row::fromValuesWithStyle(['Petunjuk pengisian'], $judul));
         foreach ([
             'Isi data mulai baris ke-2 di lembar "Santri". Jangan ubah baris judul.',
-            'Kolom wajib: Nama dan L/P (isi L atau P).',
+            "Kolom wajib: Nama lengkap dan L/P (isi L atau P). Kolom lain boleh kosong.",
             'Tanggal ditulis HH/BB/TTTT, contoh 25/07/2015. Tanggal masuk kosong berarti hari ini.',
             'Kelompok ditulis sama dengan nama kelompok di aplikasi (daftar di bawah). Boleh dikosongkan.',
-            'No. WA wali contoh 081234567890.',
+            "No. Tlp/WA orang tua contoh 081234567890. Nama wali diisi jika yang mengurus bukan ayah atau ibu.",
+            "Anak ke dan Dari (jumlah bersaudara) diisi angka, contoh 2 dan 3.",
             'Santri dengan nama dan tanggal lahir yang sama dengan data yang sudah ada akan dilewati.',
             'Semua santri yang diimpor berstatus Aktif.',
             '',
@@ -154,20 +182,28 @@ class ImporSantriController extends Controller
         return redirect()->route('admin.santri.index')->with('ok', $jumlah.' santri berhasil diimpor.');
     }
 
-    /** @return array<int, array{baris:int, sel:array}> */
+    /** @return array<int, array{baris:int, sel:array<string, mixed>}> */
     private function baca(string $path, string $ext): array
     {
         $reader = $ext === 'xlsx' ? new XlsxReader() : new CsvReader(new CsvOptions(FIELD_DELIMITER: $this->tebakPemisah($path)));
         $reader->open($path);
 
+        $kunci = array_keys(self::KOLOM); // urutan bawaan bila tanpa baris judul
         $hasil = [];
         foreach ($reader->getSheetIterator() as $sheet) {
             $nomor = 0;
             foreach ($sheet->getRowIterator() as $row) {
                 $nomor++;
-                $sel = array_pad(array_slice($row->toArray(), 0, 8), 8, null);
-                if ($nomor === 1 && $this->barisJudul($sel)) {
+                $nilai = $row->toArray();
+                if ($nomor === 1 && $this->barisJudul($nilai)) {
+                    $kunci = array_map(fn ($j) => $this->kunciJudul($j), $nilai);
                     continue;
+                }
+                $sel = array_fill_keys(array_keys(self::KOLOM), null);
+                foreach ($nilai as $i => $v) {
+                    if (isset($kunci[$i]) && $kunci[$i] !== null && $sel[$kunci[$i]] === null) {
+                        $sel[$kunci[$i]] = $v;
+                    }
                 }
                 if (trim(implode('', array_map(fn ($v) => $v instanceof DateTimeInterface ? 'x' : (string) $v, $sel))) === '') {
                     continue;
@@ -184,9 +220,24 @@ class ImporSantriController extends Controller
         return $hasil;
     }
 
-    private function barisJudul(array $sel): bool
+    private function barisJudul(array $nilai): bool
     {
-        return is_string($sel[0]) && str_contains(strtolower($sel[0]), 'nama');
+        return is_string($nilai[0] ?? null) && str_contains(strtolower($nilai[0]), 'nama');
+    }
+
+    private function kunciJudul($judul): ?string
+    {
+        $n = preg_replace('/[^a-z]/', '', strtolower((string) $judul));
+        if ($n === '') {
+            return null;
+        }
+        foreach (self::KOLOM as $k => $label) {
+            if (preg_replace('/[^a-z]/', '', strtolower($label)) === $n) {
+                return $k;
+            }
+        }
+
+        return self::ALIAS[$n] ?? null;
     }
 
     private function tebakPemisah(string $path): string
@@ -201,36 +252,49 @@ class ImporSantriController extends Controller
         $kelompok = Kelompok::aktif()->get(['id', 'nama']);
         $diBerkas = [];
         $hasil = [];
+        $hariIni = today()->toDateString();
 
         foreach ($mentah as $m) {
-            [$nama, $jk, $lahir, $alamat, $wali, $wa, $namaKelompok, $masuk] = $m['sel'];
+            $s = $m['sel'];
             $galat = [];
 
-            $nama = $this->teks($nama, 100);
+            $nama = $this->teks($s['nama'], 100);
             if ($nama === null) {
                 $galat[] = 'Nama kosong';
             }
 
-            $jk = strtoupper(substr((string) $this->teks($jk), 0, 1));
+            $jk = strtoupper(substr((string) $this->teks($s['jenis_kelamin']), 0, 1));
             if (! in_array($jk, ['L', 'P'])) {
                 $galat[] = 'L/P harus diisi L atau P';
             }
 
-            $tglLahir = $this->tanggal($lahir);
-            if ($tglLahir === false) {
-                $galat[] = 'Tanggal lahir tidak dikenali';
-            } elseif ($tglLahir !== null && $tglLahir > today()->toDateString()) {
-                $galat[] = 'Tanggal lahir di masa depan';
+            $tanggal = [];
+            foreach (['tanggal_lahir' => 'Tanggal lahir', 'tanggal_lahir_ayah' => 'Tanggal lahir ayah', 'tanggal_lahir_ibu' => 'Tanggal lahir ibu'] as $k => $label) {
+                $t = $this->tanggal($s[$k]);
+                if ($t === false) {
+                    $galat[] = $label.' tidak dikenali';
+                } elseif ($t !== null && $t >= $hariIni) {
+                    $galat[] = $label.' harus sebelum hari ini';
+                }
+                $tanggal[$k] = $t ?: null;
             }
 
-            $tglMasuk = $this->tanggal($masuk);
+            $tglMasuk = $this->tanggal($s['tanggal_masuk']);
             if ($tglMasuk === false) {
                 $galat[] = 'Tanggal masuk tidak dikenali';
             }
-            $tglMasuk = $tglMasuk ?: today()->toDateString();
+            $tglMasuk = $tglMasuk ?: $hariIni;
+
+            $anakKe = $this->angka($s['anak_ke']);
+            $dari = $this->angka($s['dari_bersaudara']);
+            if ($anakKe === false || $dari === false) {
+                $galat[] = 'Anak ke / jumlah bersaudara harus angka';
+            } elseif ($anakKe && $dari && $dari < $anakKe) {
+                $galat[] = 'Jumlah bersaudara lebih kecil dari anak ke';
+            }
 
             $kelompokId = null;
-            $namaKelompok = $this->teks($namaKelompok);
+            $namaKelompok = $this->teks($s['kelompok']);
             if ($namaKelompok !== null) {
                 $cocok = $this->cariKelompok($kelompok, $namaKelompok);
                 if ($cocok) {
@@ -245,15 +309,28 @@ class ImporSantriController extends Controller
             $catatan = $galat;
 
             if (! $galat) {
-                $kunci = mb_strtolower($nama).'|'.$tglLahir;
+                $kunci = mb_strtolower($nama).'|'.$tanggal['tanggal_lahir'];
                 if (isset($diBerkas[$kunci])) {
                     $status = 'lewati';
                     $catatan = ['Ganda dengan baris '.$diBerkas[$kunci]];
-                } elseif ($this->sudahAda($nama, $tglLahir)) {
+                } elseif ($this->sudahAda($nama, $tanggal['tanggal_lahir'])) {
                     $status = 'lewati';
                     $catatan = ['Sudah ada di aplikasi'];
                 }
                 $diBerkas[$kunci] ??= $m['baris'];
+            }
+
+            $data = [
+                'nama' => $nama,
+                'jenis_kelamin' => $jk,
+                'anak_ke' => $anakKe ?: null,
+                'dari_bersaudara' => $dari ?: null,
+                'wa_wali' => $this->nomorWa($s['wa_wali']),
+                'tanggal_masuk' => $tglMasuk,
+            ] + $tanggal;
+            foreach (['tempat_lahir' => 100, 'alamat' => 255, 'nama_ayah' => 100, 'tempat_lahir_ayah' => 100, 'pekerjaan_ayah' => 100, 'alamat_ayah' => 255,
+                'nama_ibu' => 100, 'tempat_lahir_ibu' => 100, 'pekerjaan_ibu' => 100, 'alamat_ibu' => 255, 'nama_wali' => 100] as $k => $maks) {
+                $data[$k] = $this->teks($s[$k], $maks);
             }
 
             $hasil[] = [
@@ -262,19 +339,24 @@ class ImporSantriController extends Controller
                 'catatan' => $catatan,
                 'kelompok' => $namaKelompok,
                 'kelompok_id' => $kelompokId,
-                'data' => [
-                    'nama' => $nama,
-                    'jenis_kelamin' => $jk,
-                    'tanggal_lahir' => $tglLahir ?: null,
-                    'alamat' => $this->teks($alamat, 255),
-                    'nama_wali' => $this->teks($wali, 100),
-                    'wa_wali' => $this->nomorWa($wa),
-                    'tanggal_masuk' => $tglMasuk,
-                ],
+                'data' => $data,
             ];
         }
 
         return $hasil;
+    }
+
+    /** @return int|null|false */
+    private function angka($v): int|null|false
+    {
+        if ($v === null || trim((string) $v) === '') {
+            return null;
+        }
+        if (is_numeric($v) && (int) $v == $v && (int) $v >= 1 && (int) $v <= 30) {
+            return (int) $v;
+        }
+
+        return false;
     }
 
     private function cariKelompok($kelompok, string $nama)

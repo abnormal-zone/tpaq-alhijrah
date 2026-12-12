@@ -9,7 +9,7 @@
 <div class="grid grid-2" style="align-items:start">
     <div class="kartu">
         <div class="kartu-judul"><h3>1. Unduh template</h3><span class="lingkar" style="width:38px;height:38px;background:var(--hijau-muda);color:var(--hijau)"><x-ikon n="unduh" u="18" /></span></div>
-        <p class="abu kecil">Isi data mulai baris kedua. Kolom wajib hanya <b>Nama</b> dan <b>L/P</b>. Petunjuk lengkap ada di lembar "Petunjuk".</p>
+        <p class="abu kecil">Isi data mulai baris kedua. Kolomnya mengikuti Formulir Pendaftaran. Yang wajib hanya <b>Nama lengkap</b> dan <b>L/P</b>. Petunjuk lengkap ada di lembar "Petunjuk".</p>
         <a class="tombol sekunder" href="{{ route('admin.santri.impor.template') }}"><x-ikon n="unduh" u="18" /> Unduh template Excel</a>
         <details style="margin-top:14px">
             <summary class="kecil">Kolom di template</summary>
@@ -48,7 +48,7 @@
 
 <div class="kartu tabel tabel-gulir" style="margin-top:14px">
 <table>
-    <thead><tr><th>Baris</th><th>Nama</th><th>L/P</th><th>Lahir</th><th>Kelompok</th><th>Wali</th><th>Keterangan</th></tr></thead>
+    <thead><tr><th>Baris</th><th>Nama</th><th>L/P</th><th>Lahir</th><th>Kelompok</th><th>Orang tua</th><th>Keterangan</th></tr></thead>
     <tbody>
     @foreach($hasil as $b)
         <tr>
@@ -57,7 +57,7 @@
             <td>{{ $b['data']['jenis_kelamin'] ?: '-' }}</td>
             <td class="kecil">{{ $b['data']['tanggal_lahir'] ? $F::tanggal($b['data']['tanggal_lahir']) : '-' }}</td>
             <td class="kecil">{{ $b['kelompok'] ?? '-' }}</td>
-            <td class="kecil">{{ $b['data']['nama_wali'] ?? '-' }}@if($b['data']['wa_wali'])<div class="abu">{{ $b['data']['wa_wali'] }}</div>@endif</td>
+            <td class="kecil">{{ collect([$b['data']['nama_ayah'], $b['data']['nama_ibu'], $b['data']['nama_wali']])->filter()->implode(' / ') ?: '-' }}@if($b['data']['wa_wali'])<div class="abu">{{ $b['data']['wa_wali'] }}</div>@endif</td>
             <td>
                 @if($b['status'] === 'ok')<span class="lencana hijau">Siap</span>
                 @elseif($b['status'] === 'lewati')<span class="lencana kuning">{{ implode('; ', $b['catatan']) }}</span>

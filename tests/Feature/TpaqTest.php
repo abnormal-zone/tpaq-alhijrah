@@ -304,19 +304,19 @@ class TpaqTest extends TestCase
             }
         }
         $baca->close();
-        $this->assertSame(\App\Http\Controllers\Admin\ImporSantriController::KOLOM, $lembar['Santri'][0]);
+        $this->assertSame(array_values(\App\Http\Controllers\Admin\ImporSantriController::KOLOM), $lembar['Santri'][0]);
         $this->assertContains(['- Kelompok A (SD 1-2)'], $lembar['Petunjuk']);
 
         $path = tempnam(sys_get_temp_dir(), 'imp').'.xlsx';
         $w = new \OpenSpout\Writer\XLSX\Writer();
         $w->openToFile($path);
         foreach ([
-            \App\Http\Controllers\Admin\ImporSantriController::KOLOM,
-            ['Aisyah Baru', 'P', '25/07/2015', 'Jl. Melati', 'Ibu Siti', 81234567890, 'Kelompok A', ''],
-            ['Tanpa JK', '', '', '', '', '', '', ''],
-            ['Salah Kelompok', 'L', '', '', '', '', 'Kelompok Z', ''],
-            ['budi lama', 'L', '02/01/2015', '', '', '', '', ''],
-            ['', '', '', '', '', '', '', ''],
+            ['Nama lengkap', 'L/P', 'Tanggal lahir', 'Alamat', 'Nama ayah', 'Nama ibu', 'No. WA wali', 'Kelompok', 'Anak ke', 'Dari', 'Kolom asing'],
+            ['Aisyah Baru', 'P', '25/07/2015', 'Jl. Melati', 'Pak Ahmad', 'Ibu Siti', 81234567890, 'Kelompok A', 2, 3, 'abaikan'],
+            ['Tanpa JK', '', '', '', '', '', '', '', '', '', ''],
+            ['Salah Kelompok', 'L', '', '', '', '', '', 'Kelompok Z', 3, 2, ''],
+            ['budi lama', 'L', '02/01/2015', '', '', '', '', '', '', '', ''],
+            ['', '', '', '', '', '', '', '', '', '', ''],
         ] as $baris) {
             $w->addRow(\OpenSpout\Common\Entity\Row::fromValues($baris));
         }
@@ -325,13 +325,14 @@ class TpaqTest extends TestCase
         $file = new \Illuminate\Http\UploadedFile($path, 'santri.xlsx', null, null, true);
         $r = $this->actingAs($admin)->post('/admin/santri-impor', ['berkas' => $file]);
         $r->assertOk()->assertSee('Simpan 1 santri')->assertSee('L/P harus diisi')
-            ->assertSee('Kelompok &quot;Kelompok Z&quot; tidak ditemukan', false)->assertSee('Sudah ada di aplikasi');
+            ->assertSee('Kelompok &quot;Kelompok Z&quot; tidak ditemukan', false)->assertSee('Sudah ada di aplikasi')->assertSee('Jumlah bersaudara lebih kecil');
         $this->assertSame(1, Santri::count());
 
         $this->actingAs($admin)->post('/admin/santri-impor/simpan')->assertRedirect('/admin/santri');
         $baru = Santri::where('nama', 'Aisyah Baru')->firstOrFail();
         $this->assertSame('2015-07-25', $baru->tanggal_lahir->toDateString());
         $this->assertSame('081234567890', $baru->wa_wali);
+        $this->assertSame(['Pak Ahmad', 'Ibu Siti', 2, 3], [$baru->nama_ayah, $baru->nama_ibu, $baru->anak_ke, $baru->dari_bersaudara]);
         $this->assertSame('aktif', $baru->status);
         $this->assertSame($k->id, $baru->keanggotaanAktif->kelompok_id);
 
@@ -339,5 +340,35 @@ class TpaqTest extends TestCase
         $this->actingAs($admin)->post('/admin/santri-impor/simpan')->assertRedirect('/admin/santri-impor');
         $this->assertSame(2, Santri::count());
         @unlink($path);
+    }
+
+    public function test_data_diri_sesuai_formulir_dan_foto(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $admin = $this->user(['is_admin' => true]);
+        $foto = \Illuminate\Http\UploadedFile::fake()->image('foto.jpg', 600, 900);
+
+        $this->actingAs($admin)->post('/admin/santri', [
+            'nama' => 'Ahmad Fauzan', 'jenis_kelamin' => 'L', 'tempat_lahir' => 'Kendari', 'tanggal_lahir' => '2016-04-10',
+            'anak_ke' => 2, 'dari_bersaudara' => 3, 'alamat' => 'Baruga',
+            'nama_ayah' => 'Hasan', 'tempat_lahir_ayah' => 'Raha', 'tanggal_lahir_ayah' => '1985-01-01', 'pekerjaan_ayah' => 'Guru',
+            'nama_ibu' => 'Aminah', 'pekerjaan_ibu' => 'Wiraswasta', 'wa_wali' => '081200001111',
+            'berkas_akta' => '1', 'tanggal_masuk' => '2026-12-01', 'status' => 'aktif', 'foto' => $foto,
+        ])->assertRedirect();
+
+        $s = Santri::where('nama', 'Ahmad Fauzan')->firstOrFail();
+        $this->assertSame(['Kendari', 2, 3, 'Hasan', 'Guru', 'Aminah', true, false],
+            [$s->tempat_lahir, $s->anak_ke, $s->dari_bersaudara, $s->nama_ayah, $s->pekerjaan_ayah, $s->nama_ibu, $s->berkas_akta, $s->berkas_kk]);
+        $this->assertSame('1985-01-01', $s->tanggal_lahir_ayah->toDateString());
+        \Illuminate\Support\Facades\Storage::disk('local')->assertExists($s->foto);
+
+        $this->actingAs($admin)->get('/admin/santri/'.$s->id)->assertOk()->assertSee('2 dari 3 bersaudara')->assertSee('Kendari, 10 April 2016');
+        $this->actingAs($admin)->get('/admin/santri/'.$s->id.'/foto')->assertOk();
+        $this->actingAs($this->user(['is_ustadz' => true]))->get('/admin/santri/'.$s->id.'/foto')->assertForbidden();
+
+        // Anak ke tidak boleh melebihi jumlah bersaudara.
+        $this->actingAs($admin)->put('/admin/santri/'.$s->id, [
+            'nama' => 'Ahmad Fauzan', 'jenis_kelamin' => 'L', 'anak_ke' => 4, 'dari_bersaudara' => 3, 'tanggal_masuk' => '2026-12-01', 'status' => 'aktif',
+        ])->assertSessionHasErrors('dari_bersaudara');
     }
 }

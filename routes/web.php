@@ -74,6 +74,7 @@ Route::middleware(['auth', 'peran:admin,ustadz,bendahara'])->group(function () {
         Route::post('santri-impor/simpan', [ImporSantriController::class, 'simpan'])->name('santri.impor.simpan');
         Route::resource('santri', SantriController::class)->except(['destroy'])->parameters(['santri' => 'santri']);
         Route::post('santri/{santri}/pindah', [SantriController::class, 'pindah'])->name('santri.pindah');
+        Route::get('santri/{santri}/foto', [SantriController::class, 'foto'])->name('santri.foto');
         Route::resource('kelompok', KelompokController::class)->except(['destroy', 'show'])->parameters(['kelompok' => 'kelompok']);
         Route::resource('user', UserController::class)->except(['destroy', 'show'])->parameters(['user' => 'user']);
         Route::resource('pengumuman', PengumumanController::class)->except(['show'])->parameters(['pengumuman' => 'pengumuman']);

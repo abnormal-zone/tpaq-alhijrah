@@ -55,8 +55,8 @@ Riwayat setiap pengiriman ada di tab Actions.
 
 ## Backup
 
-- Hosting membuat backup database setiap malam pukul 02.00 WIB di `tpaq-app/storage/app/backup` (30 terakhir).
-- GitHub menyalin backup terbaru pukul 03.00 WIB, terenkripsi, disimpan 30 hari di tab Actions (Artifacts).
+- Hosting membuat backup database setiap malam pukul 02.00 WITA di `tpaq-app/storage/app/backup` (30 terakhir).
+- GitHub menyalin backup terbaru pukul 03.00 WITA, terenkripsi, disimpan 30 hari di tab Actions (Artifacts).
 - Memulihkan: unduh artefak, `gpg --decrypt FILE.sql.gz.gpg > backup.sql.gz`, ekstrak, lalu impor lewat phpMyAdmin.
 
 ## Jika ada masalah

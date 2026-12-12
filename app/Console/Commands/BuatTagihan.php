@@ -14,7 +14,7 @@ class BuatTagihan extends Command
 
     public function handle(TagihanService $service): int
     {
-        $bulan = $this->argument('bulan') ?: now('Asia/Jakarta')->format('Y-m');
+        $bulan = $this->argument('bulan') ?: now('Asia/Makassar')->format('Y-m');
         if (! preg_match('/^\d{4}-\d{2}$/', $bulan)) {
             $this->error('Format bulan harus YYYY-MM.');
 

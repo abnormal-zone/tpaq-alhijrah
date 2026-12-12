@@ -1,5 +1,5 @@
 # Menyalin backup database terbaru dari hosting ke GitHub setiap malam, terenkripsi.
-# Backup dibuat di hosting pukul 02.00 WIB oleh "php artisan tpaq:backup".
+# Backup dibuat di hosting pukul 02.00 WITA oleh "php artisan tpaq:backup".
 # Rahasia: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, BACKUP_PASSPHRASE
 # Variabel: DEPLOY_AKTIF = true
 #
@@ -11,7 +11,7 @@ name: Backup harian
 
 on:
   schedule:
-    - cron: '0 20 * * *' # 20.00 UTC = 03.00 WIB
+    - cron: '0 19 * * *' # 19.00 UTC = 03.00 WITA
   workflow_dispatch:
 
 jobs:
