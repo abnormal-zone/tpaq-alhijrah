@@ -281,7 +281,7 @@ class TpaqTest extends TestCase
             '/spp', "/spp/santri/{$s->id}", '/spp/tunggakan', '/spp/laporan', '/admin/santri', "/admin/santri/{$s->id}",
             '/admin/santri/create', "/admin/santri/{$s->id}/edit", '/admin/kelompok', '/admin/kelompok/create', '/admin/user',
             '/admin/user/create', '/admin/pengumuman', '/admin/pengumuman/create', '/admin/halaman', '/admin/halaman/tentang',
-            '/admin/libur', '/admin/audit', '/akun/password'] as $url) {
+            '/admin/libur', '/admin/audit', '/akun/password', '/keuangan', '/keuangan/kas', '/keuangan/laporan', '/admin/gaji', '/admin/kehadiran-ustadz', '/admin/pesan', '/admin/pesan/buat', '/admin/pendaftar', '/perkembangan'] as $url) {
             $this->actingAs($admin)->get($url)->assertOk();
         }
         $this->actingAs($admin)->get('/spp/tunggakan?unduh=1')->assertOk();
@@ -549,5 +549,53 @@ class TpaqTest extends TestCase
         $this->actingAs($admin)->get('/admin/gaji/2026-12/slip/'.$a->id)->assertOk()->assertSee('Rp115.000')->assertSee('Transport kegiatan')->assertSee('1, 2, 3');
         $x = $this->actingAs($admin)->get('/admin/gaji/2026-12/excel')->assertOk();
         $this->assertStringContainsString('rekap-gaji-2026-12.xlsx', $x->headers->get('content-disposition'));
+    }
+
+    public function test_kas_bulanan_dari_spp_gaji_dan_kas_lain(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-20 10:00:00'));
+        $admin = $this->user(['is_admin' => true]);
+        $bend = $this->user(['is_bendahara' => true]);
+        $k = Kelompok::create(['nama' => 'A', 'program' => 'x']);
+        $s = $this->santri($k);
+        $u = $this->user(['is_ustadz' => true, 'honor_per_hadir' => 20000]);
+
+        $this->actingAs($bend)->get('/keuangan')->assertForbidden();
+        $this->actingAs($admin)->get('/keuangan')->assertOk()->assertSee('Mulai pembukuan kas');
+        $this->actingAs($admin)->post('/keuangan/saldo-awal', ['kas_mulai' => '2026-11', 'kas_saldo_awal' => 500000])->assertSessionHasNoErrors();
+
+        // November: SPP 200rb, Desember: SPP 100rb (satu dibatalkan, tidak dihitung).
+        \App\Models\Pembayaran::create(['santri_id' => $s->id, 'tanggal' => '2026-11-10', 'cara_bayar' => 'tunai', 'jumlah' => 200000]);
+        \App\Models\Pembayaran::create(['santri_id' => $s->id, 'tanggal' => '2026-12-05', 'cara_bayar' => 'tunai', 'jumlah' => 100000]);
+        \App\Models\Pembayaran::create(['santri_id' => $s->id, 'tanggal' => '2026-12-06', 'cara_bayar' => 'tunai', 'jumlah' => 999000, 'dibatalkan' => true]);
+
+        // Kas lain Desember.
+        $this->actingAs($admin)->post('/keuangan/kas', ['jenis' => 'masuk', 'tanggal' => '2026-12-08', 'kategori' => 'Infaq/sedekah', 'uraian' => 'Infaq Jumat', 'nominal' => 75000])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post('/keuangan/kas', ['jenis' => 'keluar', 'tanggal' => '2026-12-09', 'kategori' => 'ATK dan buku', 'uraian' => 'Buku Iqro', 'nominal' => 45000,
+            'bukti' => \Illuminate\Http\UploadedFile::fake()->image('nota.jpg')])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post('/keuangan/kas', ['jenis' => 'keluar', 'tanggal' => '2026-12-09', 'kategori' => 'Tidak ada', 'uraian' => 'x', 'nominal' => 1])->assertSessionHasErrors('kategori');
+
+        // Gaji Desember: 3 hadir x 20rb, dikunci lalu dibayar.
+        foreach (['2026-12-01', '2026-12-02', '2026-12-03'] as $t) {
+            \App\Models\KehadiranUstadz::create(['user_id' => $u->id, 'tanggal' => $t, 'status' => 'hadir']);
+        }
+        $this->actingAs($admin)->get('/keuangan?bulan=2026-12')->assertSee('Kas cukup');
+        $this->actingAs($admin)->post('/admin/gaji/2026-12/kunci');
+        $this->actingAs($admin)->post('/admin/gaji/bayar/'.\App\Models\Gaji::first()->id);
+
+        $nov = \App\Services\Kas::bulan('2026-11');
+        $des = \App\Services\Kas::bulan('2026-12');
+        $this->assertSame([500000, 200000, 700000], [$nov['saldo_awal'], $nov['spp'], $nov['saldo_akhir']]);
+        $this->assertSame([700000, 100000, 75000, 60000, 45000, 770000], [$des['saldo_awal'], $des['spp'], $des['masuk_lain'], $des['gaji'], $des['keluar_lain'], $des['saldo_akhir']]);
+
+        $this->actingAs($admin)->get('/keuangan?bulan=2026-12')->assertOk()->assertSee('Rp770.000')->assertSee('Tidak ada gaji yang menunggu dibayar');
+        $this->actingAs($admin)->get('/keuangan/laporan?bulan=2026-12')->assertOk()->assertSee('Infaq Jumat')->assertSee('Gaji '.$u->nama)->assertSee('SPP 1 santri');
+        $this->actingAs($admin)->get('/keuangan/laporan/excel?bulan=2026-12')->assertOk();
+
+        $t = \App\Models\TransaksiKas::where('uraian', 'Buku Iqro')->first();
+        $this->actingAs($admin)->get('/keuangan/kas/'.$t->id.'/nota')->assertOk();
+        $this->actingAs($admin)->delete('/keuangan/kas/'.$t->id, ['alasan' => 'Salah input'])->assertRedirect();
+        $this->assertSame(815000, \App\Services\Kas::bulan('2026-12')['saldo_akhir']);
     }
 }

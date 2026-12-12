@@ -2,6 +2,7 @@
 @php($F = \App\Support\Format::class)
 
 @section('isi')
+@include('partials.tab-keuangan')
 <div class="kepala-halaman">
     <div><h1>Rekap gaji</h1><p>{{ $F::bulan($bulan) }} · honor per kehadiran</p></div>
     <form method="get" style="min-width:170px"><label for="bln" class="kecil">Ganti bulan</label>

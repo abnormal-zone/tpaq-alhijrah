@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\LiburController;
 use App\Http\Controllers\Admin\PendaftarController;
 use App\Http\Controllers\Admin\KehadiranUstadzController;
 use App\Http\Controllers\Admin\GajiController;
+use App\Http\Controllers\Admin\KeuanganController;
 use App\Http\Controllers\KehadiranController;
 use App\Http\Controllers\Admin\PesanWaController;
 use App\Http\Controllers\PerkembanganController;
@@ -73,6 +74,18 @@ Route::middleware(['auth', 'peran:admin,ustadz,bendahara'])->group(function () {
         Route::get('/', [PerkembanganController::class, 'index'])->name('index');
         Route::get('/kelompok/{kelompok}', [PerkembanganController::class, 'form'])->name('form');
         Route::post('/kelompok/{kelompok}', [PerkembanganController::class, 'simpan'])->name('simpan');
+    });
+
+    // Panel Keuangan: ringkasan kas, kas lain-lain, laporan (admin)
+    Route::middleware('peran:admin')->prefix('keuangan')->name('keuangan.')->group(function () {
+        Route::get('/', [KeuanganController::class, 'index'])->name('index');
+        Route::post('/saldo-awal', [KeuanganController::class, 'saldoAwal'])->name('saldo');
+        Route::get('/kas', [KeuanganController::class, 'kas'])->name('kas');
+        Route::post('/kas', [KeuanganController::class, 'simpanKas'])->name('kas.simpan');
+        Route::delete('/kas/{transaksi}', [KeuanganController::class, 'hapusKas'])->name('kas.hapus');
+        Route::get('/kas/{transaksi}/nota', [KeuanganController::class, 'bukti'])->name('kas.bukti');
+        Route::get('/laporan', [KeuanganController::class, 'laporan'])->name('laporan');
+        Route::get('/laporan/excel', [KeuanganController::class, 'excel'])->name('excel');
     });
 
     // SPP: bendahara dan admin
