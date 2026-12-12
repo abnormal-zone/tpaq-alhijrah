@@ -386,9 +386,9 @@ details > summary { cursor: pointer; font-weight: 650; }
 .gaji-isian input { margin-top: 3px; padding-left: 8px; padding-right: 6px; }
 
 /* Keuangan */
-.tab-keuangan { display: flex; gap: 4px; overflow-x: auto; margin: -4px 0 14px; padding: 4px; background: var(--putih); border: 1px solid var(--garis); border-radius: 12px; scrollbar-width: none; }
-.tab-keuangan a { flex: 1 0 auto; text-align: center; padding: 8px 12px; border-radius: 9px; font-weight: 700; font-size: .88rem; color: var(--abu); text-decoration: none; white-space: nowrap; }
-.tab-keuangan a.aktif { background: var(--hijau); color: #fff; }
+.tab-kategori { display: flex; gap: 4px; overflow-x: auto; margin: -4px 0 14px; padding: 4px; background: var(--putih); border: 1px solid var(--garis); border-radius: 12px; scrollbar-width: none; }
+.tab-kategori a { flex: 1 0 auto; text-align: center; padding: 8px 12px; border-radius: 9px; font-weight: 700; font-size: .88rem; color: var(--abu); text-decoration: none; white-space: nowrap; }
+.tab-kategori a.aktif { background: var(--hijau); color: #fff; }
 .saldo-kas { background: linear-gradient(135deg, var(--hijau-tua), var(--hijau-gelap)); color: #fff; border: 0; }
 .saldo-kas .saldo-angka { font-size: 1.9rem; font-weight: 800; margin: 2px 0 12px; }
 .saldo-rinci { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,.18); padding-top: 10px; }
@@ -403,3 +403,5 @@ details > summary { cursor: pointer; font-weight: 650; }
 .grafik-kas .batang span { width: 40%; max-width: 22px; border-radius: 5px 5px 0 0; min-height: 2px; }
 .grafik-kas .kol.aktif small { color: var(--hijau-tua); font-weight: 800; }
 .grid > * { min-width: 0; }
+.angka-menu { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--emas); color: var(--hijau-gelap); font-size: .72rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.tab-kategori .angka-menu { margin-left: 4px; }

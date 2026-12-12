@@ -3,7 +3,6 @@
 @php($k = $kas)
 
 @section('isi')
-@include('partials.tab-keuangan')
 <div class="kepala-halaman">
     <div><h1>Keuangan</h1><p>Kas {{ $F::bulan($bulan) }}</p></div>
     <form method="get" style="min-width:170px"><label for="bln" class="kecil">Ganti bulan</label>

@@ -598,4 +598,25 @@ class TpaqTest extends TestCase
         $this->actingAs($admin)->delete('/keuangan/kas/'.$t->id, ['alasan' => 'Salah input'])->assertRedirect();
         $this->assertSame(815000, \App\Services\Kas::bulan('2026-12')['saldo_akhir']);
     }
+
+    public function test_menu_dikelompokkan_per_kategori_sesuai_peran(): void
+    {
+        $label = fn ($u, $r) => collect(\App\Support\Menu::untuk($u, $r))->pluck('label')->all();
+        $admin = $this->user(['is_admin' => true]);
+        $ustadz = $this->user(['is_ustadz' => true]);
+        $bend = $this->user(['is_bendahara' => true]);
+
+        $this->assertSame(['Dasbor', 'Pembelajaran', 'Keuangan', 'Santri', 'Pengurus', 'Informasi', 'Pengaturan'], $label($admin, 'dasbor'));
+        $this->assertSame(['Dasbor', 'Pembelajaran', 'Absen saya'], $label($ustadz, 'dasbor'));
+        $this->assertSame(['Dasbor', 'SPP'], $label($bend, 'dasbor'));
+
+        // Kategori aktif dan tabnya.
+        $m = collect(\App\Support\Menu::untuk($admin, 'admin.gaji.index'))->firstWhere('aktif', true);
+        $this->assertSame('Keuangan', $m['label']);
+        $this->assertSame(['Gaji ustadz'], collect($m['tab'])->where('aktif', true)->pluck('label')->values()->all());
+        $this->assertSame(['Absensi santri', 'Perkembangan'], collect(collect(\App\Support\Menu::untuk($ustadz, 'absensi.index'))->firstWhere('aktif', true)['tab'])->pluck('label')->all());
+
+        $this->actingAs($admin)->get('/admin/pesan')->assertOk()->assertSee('class="tab-kategori"', false)->assertSee('Halaman situs');
+        $this->actingAs($bend)->get('/spp')->assertOk()->assertDontSee('class="tab-kategori"', false);
+    }
 }

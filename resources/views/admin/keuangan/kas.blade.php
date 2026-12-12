@@ -2,7 +2,6 @@
 @php($F = \App\Support\Format::class)
 
 @section('isi')
-@include('partials.tab-keuangan')
 <div class="kepala-halaman">
     <div><h1>Kas lain-lain</h1><p>Pemasukan dan pengeluaran selain SPP dan gaji · {{ $F::bulan($bulan) }}</p></div>
     <form method="get" style="min-width:170px"><label for="bln" class="kecil">Ganti bulan</label>

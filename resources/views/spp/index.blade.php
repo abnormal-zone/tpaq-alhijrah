@@ -2,7 +2,6 @@
 @php($F = \App\Support\Format::class)
 
 @section('isi')
-@include('partials.tab-keuangan')
 <div class="kepala-halaman">
     <div><h1>SPP</h1><p>Pilih santri untuk mencatat pembayaran. Batas bayar tanggal {{ config('tpaq.batas_bayar_spp') }} setiap bulan.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
