@@ -34,6 +34,14 @@ class DasborController extends Controller
             $data['jumlahKelompok'] = Kelompok::aktif()->count();
             $data['hariKegiatan'] = today()->isWeekday();
             $data['pendaftarBaru'] = \App\Models\Pendaftar::where('status', 'baru')->count();
+            $data['ustadzHadir'] = \App\Models\KehadiranUstadz::whereDate('tanggal', $hariIni)->where('status', 'hadir')->count();
+            $data['jumlahUstadz'] = \App\Models\User::where('is_ustadz', true)->where('aktif', true)->count();
+            $bulanIni = now()->format('Y-m');
+            $data['kas'] = \App\Services\Kas::bulan($bulanIni);
+            $data['kasLalu'] = \App\Services\Kas::bulan(now()->subMonthNoOverflow()->format('Y-m'));
+            $data['grafik'] = collect(range(5, 0))->map(fn ($i) => now()->startOfMonth()->subMonths($i)->format('Y-m'))
+                ->filter(fn ($b) => $b >= \App\Services\Kas::mulai())
+                ->map(fn ($b) => ['bulan' => $b] + \App\Services\Kas::bulan($b))->values();
         }
 
         if ($user->is_admin || $user->is_bendahara) {
