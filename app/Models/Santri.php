@@ -104,6 +104,12 @@ class Santri extends Model
         return $this->hasMany(Pembayaran::class)->orderByDesc('tanggal');
     }
 
+    /** Akun portal wali yang terkait dengan santri ini. */
+    public function wali(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Wali::class, 'wali_santri');
+    }
+
     public function scopeAktif($q)
     {
         return $q->where('status', 'aktif');

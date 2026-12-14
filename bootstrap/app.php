@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,9 +14,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'peran' => \App\Http\Middleware\CekPeran::class,
+            'wali.aktif' => \App\Http\Middleware\WaliAktif::class,
         ]);
-        $middleware->redirectGuestsTo('/masuk');
-        $middleware->redirectUsersTo('/dasbor');
+        // Portal wali punya halaman masuk sendiri.
+        $middleware->redirectGuestsTo(fn (Request $r) => $r->is('wali', 'wali/*') ? '/wali/masuk' : '/masuk');
+        $middleware->redirectUsersTo(fn (Request $r) => $r->is('wali', 'wali/*') ? '/wali' : '/dasbor');
         // Cloudflare berada di depan hosting.
         $middleware->trustProxies(at: '*');
     })

@@ -31,6 +31,7 @@ class Menu
             ['Santri', 'pengguna', [
                 ['admin.santri.index', 'Data santri', ['admin.santri.'], ['admin']],
                 ['admin.pendaftar.index', 'Pendaftar', ['admin.pendaftar.'], ['admin']],
+                ['admin.wali.index', 'Akun wali', ['admin.wali.'], ['admin']],
             ]],
             ['Pengurus', 'kelompok', [
                 ['admin.kehadiran.index', 'Kehadiran ustadz', ['admin.kehadiran.'], ['admin']],

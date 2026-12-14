@@ -13,6 +13,7 @@
             <select id="sasaran" name="sasaran">
                 <option value="publik" @selected(old('sasaran', $p->sasaran) === 'publik')>Publik (tampil di situs)</option>
                 <option value="internal" @selected(old('sasaran', $p->sasaran) === 'internal')>Internal (ustadz dan bendahara)</option>
+                <option value="wali" @selected(old('sasaran', $p->sasaran) === 'wali')>Khusus wali santri (tampil di portal wali)</option>
             </select>
         </div>
         <div class="medan"><label for="status">Status</label>

@@ -12,6 +12,9 @@ Laravel 12, MySQL/MariaDB di hosting, SQLite di komputer lokal. Tanpa build Java
 - SPP Rp100.000 per bulan: tagihan otomatis tanggal 1, bayar satu atau beberapa bulan, tanpa cicilan dan potongan,
   daftar tunggakan, batal dengan alasan, log audit, foto bukti opsional yang dikompres.
 - Bulan libur penuh tidak ditagih. Santri Cuti tidak ditagih.
+- Portal wali santri di `/wali`, bisa dipasang sebagai aplikasi di HP Android (PWA) dan iPhone (Tambah ke Layar Utama).
+  Masuk dengan no. HP dan password. Satu akun untuk kakak beradik. Hanya baca: absensi, perkembangan,
+  SPP per bulan (lunas/belum), pengumuman publik dan khusus wali. Admin membuat akun di Santri > Akun wali.
 - Peran diperiksa di server: Admin, Ustadz, Bendahara. Satu akun boleh punya lebih dari satu peran.
 
 ## Menjalankan di komputer lokal (Windows)
