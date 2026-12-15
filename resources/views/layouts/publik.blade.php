@@ -10,7 +10,7 @@
     <link rel="icon" href="/logo-64.png" type="image/png">
     <link rel="apple-touch-icon" href="/logo-192.png">
     @include('partials.font')
-    <link rel="stylesheet" href="/css/app.css?v=15">
+    <link rel="stylesheet" href="/css/app.css?v=17">
 </head>
 <body>
 @php($r = (string) request()->route()?->getName())
@@ -24,6 +24,7 @@
             <a href="{{ route('pengumuman') }}" class="{{ str_starts_with($r, 'pengumuman') ? 'aktif' : '' }}">Pengumuman</a>
             <a href="{{ route('pendaftaran') }}" class="{{ $r === 'pendaftaran' || str_starts_with($r, 'daftar') ? 'aktif' : '' }}">Pendaftaran</a>
             <a href="{{ route('kontak') }}" class="{{ $r === 'kontak' ? 'aktif' : '' }}">Kontak</a>
+            <a href="{{ route('wali.masuk') }}">Portal wali</a>
             @auth
                 <a class="tombol-nav" href="{{ route('dasbor') }}">Dasbor</a>
             @else

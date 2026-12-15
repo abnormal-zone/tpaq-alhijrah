@@ -16,6 +16,7 @@ use Illuminate\Database\Seeder;
  *
  * Akun uji (password semua: uji-lokal-123):
  *   admin, ustadz1 sampai ustadz6, bendahara (ustadzah, juga pengampu kelompok 7)
+ * Portal wali (/wali/masuk): no. HP 081200000000, password uji-lokal-123 (dua anak, kakak beradik).
  */
 class DemoSeeder extends Seeder
 {
@@ -87,6 +88,32 @@ class DemoSeeder extends Seeder
         ]);
 
         $this->dataFiturBaru($pengampu, $admin = User::where('username', 'admin')->first());
+        $this->waliContoh($pw);
+    }
+
+    /** Satu akun wali dengan dua anak (santri pertama kelompok 1 dan 2 dibuat kakak beradik). */
+    private function waliContoh(string $pw): void
+    {
+        if (\App\Models\Wali::exists()) {
+            return;
+        }
+        $anak = Kelompok::orderBy('id')->take(2)->get()
+            ->map(fn ($k) => $k->keanggotaan()->orderBy('id')->first()?->santri)->filter();
+        $anak->each(fn ($s) => $s->update(['wa_wali' => '081200000000', 'nama_wali' => 'Bapak Abdullah']));
+        $wali = \App\Models\Wali::create(['nama' => 'Bapak Abdullah', 'no_hp' => '081200000000', 'password' => $pw]);
+        $wali->santri()->sync($anak->pluck('id'));
+        // Anak kedua menunggak SPP bulan ini, supaya kartu Total Tagihan terlihat.
+        if ($adik = $anak->values()->get(1)) {
+            $t = \App\Models\Tagihan::where('santri_id', $adik->id)->where('bulan', now()->format('Y-m'))->first();
+            if ($t) {
+                $t->pembayaran()->update(['dibatalkan' => true, 'alasan_batal' => 'Data contoh: tunggakan']);
+                $t->update(['status' => 'belum']);
+            }
+        }
+        Pengumuman::firstOrCreate(['judul' => 'Pengambilan rapor semester'], [
+            'isi' => "Rapor semester dibagikan Sabtu depan pukul 16.00 WITA di masjid. Mohon orang tua/wali hadir.",
+            'sasaran' => 'wali', 'status' => 'terbit', 'terbit_pada' => now()->subHours(5),
+        ]);
     }
 
     /** Data contoh untuk absensi, perkembangan, absen ustadz, gaji, kas, dan pendaftar. Hanya diisi sekali. */

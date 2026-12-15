@@ -42,6 +42,13 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Portal wali santri. "Ingat saya" berlaku 180 hari supaya aplikasi di HP tidak sering minta masuk.
+        'wali' => [
+            'driver' => 'session',
+            'provider' => 'wali',
+            'remember' => 60 * 24 * 180,
+        ],
     ],
 
     /*
@@ -65,6 +72,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'wali' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Wali::class,
         ],
 
         // 'users' => [

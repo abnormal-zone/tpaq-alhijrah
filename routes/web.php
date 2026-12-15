@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AbsensiController;
+use App\Http\Controllers\Admin\AkunWaliController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\HalamanController;
 use App\Http\Controllers\Admin\KelompokController;
@@ -22,6 +23,8 @@ use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\PublikController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\SppController;
+use App\Http\Controllers\Wali\AuthController as WaliAuthController;
+use App\Http\Controllers\Wali\PortalController as WaliPortalController;
 use Illuminate\Support\Facades\Route;
 
 // Situs publik
@@ -46,9 +49,32 @@ Route::middleware('guest')->group(function () {
     Route::get('/masuk', [AuthController::class, 'form'])->name('login');
     Route::post('/masuk', [AuthController::class, 'masuk']);
 });
-Route::post('/keluar', [AuthController::class, 'keluar'])->middleware('auth')->name('keluar');
+Route::post('/keluar', [AuthController::class, 'keluar'])->middleware('auth:web')->name('keluar');
 
-Route::middleware(['auth', 'peran:admin,ustadz,bendahara'])->group(function () {
+// Portal wali santri (aplikasi PWA, bisa dipasang di HP). Hanya baca, hanya data anak sendiri.
+Route::prefix('wali')->name('wali.')->group(function () {
+    Route::middleware('guest:wali')->group(function () {
+        Route::get('/masuk', [WaliAuthController::class, 'form'])->name('masuk');
+        Route::post('/masuk', [WaliAuthController::class, 'masuk'])->middleware('throttle:30,1');
+    });
+    Route::middleware(['auth:wali', 'wali.aktif'])->group(function () {
+        Route::get('/', [WaliPortalController::class, 'beranda'])->name('beranda');
+        Route::get('/anak/{santri}', [WaliPortalController::class, 'anakDetail'])->name('anak');
+        Route::get('/anak/{santri}/foto', [WaliPortalController::class, 'foto'])->name('foto');
+        Route::get('/tagihan', [WaliPortalController::class, 'tagihan'])->name('tagihan');
+        Route::get('/riwayat', [WaliPortalController::class, 'riwayat'])->name('riwayat');
+        Route::get('/kalender', [WaliPortalController::class, 'kalender'])->name('kalender');
+        Route::get('/rapor', [WaliPortalController::class, 'rapor'])->name('rapor');
+        Route::get('/info', [WaliPortalController::class, 'info'])->name('info');
+        Route::get('/info/{pengumuman}', [WaliPortalController::class, 'infoDetail'])->name('info.detail');
+        Route::get('/profil', [WaliAuthController::class, 'profil'])->name('profil');
+        Route::get('/password', [WaliAuthController::class, 'formPassword'])->name('password');
+        Route::post('/password', [WaliAuthController::class, 'gantiPassword'])->middleware('throttle:10,1');
+        Route::post('/keluar', [WaliAuthController::class, 'keluar'])->name('keluar');
+    });
+});
+
+Route::middleware(['auth:web', 'peran:admin,ustadz,bendahara'])->group(function () {
     Route::get('/dasbor', [DasborController::class, 'index'])->name('dasbor');
     Route::get('/akun/password', [AuthController::class, 'formPassword'])->name('password');
     Route::post('/akun/password', [AuthController::class, 'gantiPassword']);
@@ -126,6 +152,14 @@ Route::middleware(['auth', 'peran:admin,ustadz,bendahara'])->group(function () {
         Route::get('pendaftar/{pendaftar}/foto', [PendaftarController::class, 'foto'])->name('pendaftar.foto');
         Route::post('pendaftar/{pendaftar}/terima', [PendaftarController::class, 'terima'])->name('pendaftar.terima');
         Route::post('pendaftar/{pendaftar}/tolak', [PendaftarController::class, 'tolak'])->name('pendaftar.tolak');
+        Route::get('wali', [AkunWaliController::class, 'index'])->name('wali.index');
+        Route::post('wali/pengaturan', [AkunWaliController::class, 'pengaturan'])->name('wali.pengaturan');
+        Route::post('wali/buat-otomatis', [AkunWaliController::class, 'buatOtomatis'])->name('wali.otomatis');
+        Route::get('wali/tambah', [AkunWaliController::class, 'create'])->name('wali.create');
+        Route::post('wali', [AkunWaliController::class, 'store'])->name('wali.store');
+        Route::get('wali/{wali}/ubah', [AkunWaliController::class, 'edit'])->name('wali.edit');
+        Route::put('wali/{wali}', [AkunWaliController::class, 'update'])->name('wali.update');
+        Route::post('wali/{wali}/reset', [AkunWaliController::class, 'resetPassword'])->name('wali.reset');
         Route::get('santri-impor', [ImporSantriController::class, 'form'])->name('santri.impor');
         Route::get('santri-impor/template', [ImporSantriController::class, 'template'])->name('santri.impor.template');
         Route::post('santri-impor', [ImporSantriController::class, 'pratinjau'])->name('santri.impor.pratinjau');

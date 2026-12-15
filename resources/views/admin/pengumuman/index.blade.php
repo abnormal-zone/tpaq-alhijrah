@@ -12,7 +12,7 @@
     @forelse($daftar as $p)
         <tr>
             <td>{{ $p->judul }}<div class="kecil abu">{{ $p->terbit_pada ? \App\Support\Format::tanggal($p->terbit_pada) : 'Belum terbit' }}</div></td>
-            <td><span class="lencana {{ $p->sasaran === 'publik' ? 'hijau' : 'kuning' }}">{{ ucfirst($p->sasaran) }}</span></td>
+            <td><span class="lencana {{ ['publik' => 'hijau', 'wali' => 'biru'][$p->sasaran] ?? 'kuning' }}">{{ ucfirst($p->sasaran) }}</span></td>
             <td>{{ $p->status === 'terbit' ? ($p->terbit_pada?->isFuture() ? 'Terjadwal' : 'Terbit') : 'Draf' }}</td>
             <td class="kanan"><a href="{{ route('admin.pengumuman.edit', $p) }}">Ubah</a></td>
         </tr>

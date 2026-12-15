@@ -67,7 +67,7 @@ class PengumumanController extends Controller
         $data = $request->validate([
             'judul' => ['required', 'string', 'max:150'],
             'isi' => ['required', 'string', 'max:20000'],
-            'sasaran' => ['required', Rule::in(['publik', 'internal'])],
+            'sasaran' => ['required', Rule::in(['publik', 'internal', 'wali'])],
             'status' => ['required', Rule::in(['draf', 'terbit'])],
             'terbit_pada' => ['nullable', 'date'],
             'gambar' => ['nullable', 'image', 'max:8192'],

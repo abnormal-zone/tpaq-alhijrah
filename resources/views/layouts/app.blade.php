@@ -10,7 +10,7 @@
     <link rel="icon" href="/logo-64.png" type="image/png">
     <link rel="apple-touch-icon" href="/logo-192.png">
     @include('partials.font')
-    <link rel="stylesheet" href="/css/app.css?v=15">
+    <link rel="stylesheet" href="/css/app.css?v=17">
 </head>
 <body class="app">
 @php

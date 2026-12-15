@@ -45,8 +45,10 @@ class PublikController extends Controller
 
     public function gambarPengumuman(Pengumuman $pengumuman)
     {
-        // Gambar pengumuman internal hanya untuk pengurus yang login.
-        if ($pengumuman->sasaran !== 'publik' && ! auth()->check()) {
+        // Gambar pengumuman internal hanya untuk pengurus; pengumuman wali untuk pengurus dan wali yang login.
+        $boleh = $pengumuman->sasaran === 'publik' || auth()->check()
+            || ($pengumuman->sasaran === 'wali' && auth('wali')->check());
+        if (! $boleh) {
             abort(404);
         }
         if (! $pengumuman->gambar || ! Storage::disk('local')->exists($pengumuman->gambar)) {
