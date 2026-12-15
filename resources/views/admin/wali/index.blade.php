@@ -43,6 +43,21 @@
     <p class="kecil abu">{{ $tanpaNomor }} santri aktif belum punya akun wali karena no. WA wali kosong atau tidak valid. Lengkapi di data santri, atau tambah akun manual.</p>
 @endif
 
+<details class="kartu" @if($errors->hasAny(['bayar_bank', 'bayar_rekening', 'bayar_atas_nama', 'portal_wa_admin']) || empty($pengaturan['bayar_rekening']) && empty($pengaturan['portal_wa_admin'])) open @endif>
+    <summary><strong>Info pembayaran dan kontak di portal wali</strong></summary>
+    <form method="post" action="{{ route('admin.wali.pengaturan') }}" style="margin-top:12px">
+        @csrf
+        <div class="grid grid-2">
+            <div class="medan"><label for="bayar_bank">Bank</label><input id="bayar_bank" name="bayar_bank" maxlength="50" placeholder="contoh: BSI" value="{{ old('bayar_bank', $pengaturan['bayar_bank'] ?? '') }}"></div>
+            <div class="medan"><label for="bayar_rekening">No. rekening</label><input id="bayar_rekening" name="bayar_rekening" inputmode="numeric" maxlength="40" value="{{ old('bayar_rekening', $pengaturan['bayar_rekening'] ?? '') }}"></div>
+            <div class="medan"><label for="bayar_atas_nama">Atas nama</label><input id="bayar_atas_nama" name="bayar_atas_nama" maxlength="100" value="{{ old('bayar_atas_nama', $pengaturan['bayar_atas_nama'] ?? '') }}"></div>
+            <div class="medan"><label for="portal_wa_admin">No. WA bendahara/admin</label><input id="portal_wa_admin" name="portal_wa_admin" inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx" value="{{ old('portal_wa_admin', $pengaturan['portal_wa_admin'] ?? '') }}"></div>
+        </div>
+        <p class="bantuan">Rekening tampil di Tagihan dan Profil dengan tombol Salin. No. WA dipakai untuk tombol "Konfirmasi ke bendahara" dan "Ajukan perbaikan data". Kosongkan rekening bila SPP hanya dibayar tunai.</p>
+        <button class="tombol kecil">Simpan</button>
+    </form>
+</details>
+
 <form method="get" class="baris-form" style="margin:12px 0">
     <div><label for="cari">Cari nama wali, anak, atau no. HP</label><input type="search" id="cari" name="cari" value="{{ $cari }}"></div>
     <button class="tombol sekunder">Cari</button>

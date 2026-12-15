@@ -108,7 +108,40 @@ class PortalWaliTest extends TestCase
         $this->get("/wali/anak/{$anak->id}?tab=spp")->assertOk()
             ->assertSee('2 bulan belum lunas')->assertSee('Rp200.000')
             ->assertSee('Oktober 2026')->assertDontSee('Agustus 2026');
-        $this->get('/wali')->assertSee('2 bln');
+        $this->get('/wali')->assertSee('2 bln')->assertSee('Total Tagihan')->assertSee('Rp200.000');
+        $this->get('/wali/tagihan')->assertOk()->assertSee('SPP November 2026')->assertSee('Rp200.000');
+        $this->get('/wali/kalender?bulan=2026-11')->assertOk()->assertSee('November 2026');
+        $this->get('/wali/rapor')->assertOk();
+    }
+
+    public function test_notifikasi_keuangan_belum_dibaca_dan_info_bayar(): void
+    {
+        $admin = $this->admin();
+        $k = Kelompok::create(['nama' => 'A', 'program' => 'Pembinaan Akhlak']);
+        $anak = $this->santri($k, ['nama' => 'Zaid']);
+        $lain = $this->santri($k, ['nama' => 'Bukan Anak']);
+        $wali = Wali::create(['nama' => 'Bu Ani', 'no_hp' => '081277776666', 'password' => 'rahasia1']);
+        $wali->santri()->attach($anak);
+        $this->travel(1)->minutes();
+
+        $bend = User::create(['nama' => 'Bend', 'username' => 'bend', 'password' => 'password123', 'is_bendahara' => true, 'aktif' => true]);
+        foreach ([$anak, $lain] as $s) {
+            $t = Tagihan::create(['santri_id' => $s->id, 'bulan' => '2026-11', 'nominal' => 100000, 'status' => 'belum']);
+            $this->actingAs($bend)->post("/spp/santri/{$s->id}/bayar", ['tagihan' => [$t->id], 'tanggal' => today()->toDateString(), 'cara_bayar' => 'tunai'])->assertRedirect();
+        }
+
+        $this->actingAs($admin)->post('/admin/wali/pengaturan', ['bayar_bank' => 'BSI', 'bayar_rekening' => '7123 456 789', 'bayar_atas_nama' => 'TPAQ Al-Hijrah', 'portal_wa_admin' => '081311112222'])
+            ->assertRedirect('/admin/wali');
+
+        $this->actingAs($wali, 'wali');
+        $this->get('/wali')->assertSee('titik-merah', false);
+        $this->get('/wali/info?tab=keuangan')->assertOk()
+            ->assertSee('Zaid sebesar Rp100.000')->assertDontSee('Bukan Anak')->assertSee('notif baru', false);
+        // Setelah dibuka, tanda belum dibaca hilang.
+        $this->get('/wali/info?tab=keuangan')->assertDontSee('notif baru', false)->assertDontSee('titik-merah', false);
+        $this->get('/wali/riwayat')->assertOk()->assertSee('Zaid')->assertDontSee('Bukan Anak');
+        $this->get('/wali/profil')->assertOk()->assertSee('7123 456 789')->assertSee('wa.me/6281311112222', false);
+        $this->get('/wali/tagihan')->assertOk()->assertSee('Semua SPP sudah lunas');
     }
 
     public function test_pengumuman_wali_tidak_tampil_di_publik_dan_internal_tidak_tampil_di_wali(): void
@@ -151,7 +184,7 @@ class PortalWaliTest extends TestCase
         $this->post('/wali/masuk', ['no_hp' => '081277776666', 'password' => $baru])->assertRedirect('/wali');
 
         // Wali bisa ganti passwordnya sendiri.
-        $this->post('/wali/akun', ['password_lama' => $baru, 'password' => 'baru123', 'password_confirmation' => 'baru123'])->assertRedirect('/wali/akun');
+        $this->post('/wali/password', ['password_lama' => $baru, 'password' => 'baru123', 'password_confirmation' => 'baru123'])->assertRedirect('/wali/profil');
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('baru123', $wali->fresh()->password));
     }
 

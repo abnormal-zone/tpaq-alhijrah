@@ -97,11 +97,16 @@
             <dt>Jenis kelamin</dt><dd>{{ $santri->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</dd>
             <dt>Tempat, tanggal lahir</dt><dd>{{ collect([$santri->tempat_lahir, $santri->tanggal_lahir ? $F::tanggal($santri->tanggal_lahir) : null])->filter()->implode(', ') ?: '-' }}</dd>
             <dt>Kelompok</dt><dd>{{ $kel?->nama ?? '-' }}</dd>
+            <dt>Program</dt><dd>{{ $kel?->program ?? '-' }}</dd>
             <dt>Pengajar</dt><dd>{{ $kel?->ustadz?->nama ?? '-' }}</dd>
             <dt>Tanggal masuk</dt><dd>{{ $F::tanggal($santri->tanggal_masuk) }}</dd>
             <dt>Status</dt><dd>{{ \App\Models\Santri::STATUS[$santri->status] ?? $santri->status }}</dd>
         </dl>
     </div>
-    <p class="kecil abu">Ada data yang keliru? Sampaikan ke admin TPAQ agar diperbaiki.</p>
+    @if($tautanPerbaikan)
+        <a class="tombol biru penuh" href="{{ $tautanPerbaikan }}" target="_blank" rel="noopener"><x-ikon n="whatsapp" u="18" /> Ajukan perbaikan data</a>
+    @else
+        <p class="kecil abu">Ada data yang keliru? Sampaikan ke admin TPAQ agar diperbaiki.</p>
+    @endif
 @endif
 @endsection

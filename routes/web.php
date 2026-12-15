@@ -61,10 +61,15 @@ Route::prefix('wali')->name('wali.')->group(function () {
         Route::get('/', [WaliPortalController::class, 'beranda'])->name('beranda');
         Route::get('/anak/{santri}', [WaliPortalController::class, 'anakDetail'])->name('anak');
         Route::get('/anak/{santri}/foto', [WaliPortalController::class, 'foto'])->name('foto');
+        Route::get('/tagihan', [WaliPortalController::class, 'tagihan'])->name('tagihan');
+        Route::get('/riwayat', [WaliPortalController::class, 'riwayat'])->name('riwayat');
+        Route::get('/kalender', [WaliPortalController::class, 'kalender'])->name('kalender');
+        Route::get('/rapor', [WaliPortalController::class, 'rapor'])->name('rapor');
         Route::get('/info', [WaliPortalController::class, 'info'])->name('info');
         Route::get('/info/{pengumuman}', [WaliPortalController::class, 'infoDetail'])->name('info.detail');
-        Route::get('/akun', [WaliAuthController::class, 'akun'])->name('akun');
-        Route::post('/akun', [WaliAuthController::class, 'gantiPassword'])->middleware('throttle:10,1');
+        Route::get('/profil', [WaliAuthController::class, 'profil'])->name('profil');
+        Route::get('/password', [WaliAuthController::class, 'formPassword'])->name('password');
+        Route::post('/password', [WaliAuthController::class, 'gantiPassword'])->middleware('throttle:10,1');
         Route::post('/keluar', [WaliAuthController::class, 'keluar'])->name('keluar');
     });
 });
@@ -148,6 +153,7 @@ Route::middleware(['auth:web', 'peran:admin,ustadz,bendahara'])->group(function 
         Route::post('pendaftar/{pendaftar}/terima', [PendaftarController::class, 'terima'])->name('pendaftar.terima');
         Route::post('pendaftar/{pendaftar}/tolak', [PendaftarController::class, 'tolak'])->name('pendaftar.tolak');
         Route::get('wali', [AkunWaliController::class, 'index'])->name('wali.index');
+        Route::post('wali/pengaturan', [AkunWaliController::class, 'pengaturan'])->name('wali.pengaturan');
         Route::post('wali/buat-otomatis', [AkunWaliController::class, 'buatOtomatis'])->name('wali.otomatis');
         Route::get('wali/tambah', [AkunWaliController::class, 'create'])->name('wali.create');
         Route::post('wali', [AkunWaliController::class, 'store'])->name('wali.store');

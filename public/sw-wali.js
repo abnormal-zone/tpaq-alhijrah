@@ -3,8 +3,8 @@
  * Halaman selalu diambil dari internet (data anak tidak disimpan di HP).
  * Hanya berkas tampilan (CSS, logo) yang disimpan, plus satu halaman "tidak ada koneksi".
  */
-const VERSI = 'wali-v1';
-const BERKAS = ['/wali-offline.html', '/css/app.css?v=16', '/logo-128.png', '/logo-192.png'];
+const VERSI = 'wali-v2';
+const BERKAS = ['/wali-offline.html', '/css/app.css?v=17', '/logo-128.png', '/logo-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSI).then((c) => c.addAll(BERKAS)).then(() => self.skipWaiting()));

@@ -37,7 +37,25 @@ class AkunWaliController extends Controller
             'tanpaNomor' => Santri::whereIn('status', ['aktif', 'cuti'])->whereDoesntHave('wali')->get()
                 ->filter(fn ($s) => PesanWali::nomor($s->wa_wali) === null)->count(),
             'kredensial' => session('kredensial', []),
+            'pengaturan' => \App\Models\Pengaturan::semua(),
         ]);
+    }
+
+    /** Info rekening dan no. WA yang tampil di portal wali. */
+    public function pengaturan(Request $request)
+    {
+        $data = $request->validate([
+            'bayar_bank' => ['nullable', 'string', 'max:50'],
+            'bayar_rekening' => ['nullable', 'string', 'max:40', 'regex:/^[0-9 .\-]+$/'],
+            'bayar_atas_nama' => ['nullable', 'string', 'max:100'],
+            'portal_wa_admin' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+ \-]+$/'],
+        ], [
+            'bayar_rekening.regex' => 'No. rekening hanya boleh berisi angka.',
+            'portal_wa_admin.regex' => 'No. WA hanya boleh berisi angka.',
+        ]);
+        \App\Models\Pengaturan::simpan($data);
+
+        return redirect()->route('admin.wali.index')->with('ok', 'Info pembayaran portal wali disimpan.');
     }
 
     /**

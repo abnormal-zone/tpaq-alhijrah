@@ -16,6 +16,9 @@ return new class extends Migration
             $table->string('password');
             $table->boolean('aktif')->default(true);
             $table->timestamp('terakhir_masuk')->nullable();
+            // Untuk tanda "belum dibaca" di menu Informasi.
+            $table->timestamp('info_dibaca_pada')->nullable();
+            $table->timestamp('keuangan_dibaca_pada')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

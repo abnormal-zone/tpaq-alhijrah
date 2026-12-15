@@ -12,7 +12,7 @@
     <link rel="icon" href="/logo-64.png" type="image/png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     @include('partials.font')
-    <link rel="stylesheet" href="/css/app.css?v=16">
+    <link rel="stylesheet" href="/css/app.css?v=17">
 </head>
 <body class="wali">
 <div class="halaman-masuk wali-masuk">

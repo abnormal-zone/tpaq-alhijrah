@@ -13,13 +13,14 @@
     <link rel="icon" href="/logo-64.png" type="image/png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     @include('partials.font')
-    <link rel="stylesheet" href="/css/app.css?v=16">
+    <link rel="stylesheet" href="/css/app.css?v=17">
 </head>
 <body class="wali">
 @php($r = (string) request()->route()?->getName())
 <header class="wali-atas">
     <a class="merek" href="{{ route('wali.beranda') }}"><img src="/logo-128.png" alt="" width="38" height="38"><span>TPAQ Al-Hijrah<small>Portal wali santri</small></span></a>
 </header>
+@hasSection('atas')<div class="wali-pita">@yield('atas')</div>@endif
 
 <main class="wali-isi">
     @include('partials.pasang-aplikasi')
@@ -32,10 +33,12 @@
     @yield('isi')
 </main>
 
+@php([$belumUmum, $belumKeuangan] = (new \App\Services\PortalWali(auth('wali')->user()))->belumDibaca())
 <nav class="nav-bawah wali-nav" aria-label="Menu utama">
-    <a href="{{ route('wali.beranda') }}" class="{{ $r === 'wali.beranda' || $r === 'wali.anak' ? 'aktif' : '' }}"><x-ikon n="rumah" u="22" />Beranda</a>
-    <a href="{{ route('wali.info') }}" class="{{ str_starts_with($r, 'wali.info') ? 'aktif' : '' }}"><x-ikon n="toa" u="22" />Pengumuman</a>
-    <a href="{{ route('wali.akun') }}" class="{{ $r === 'wali.akun' ? 'aktif' : '' }}"><x-ikon n="kunci" u="22" />Akun</a>
+    <a href="{{ route('wali.beranda') }}" class="{{ in_array($r, ['wali.info', 'wali.info.detail', 'wali.profil', 'wali.password']) ? '' : 'aktif' }}"><x-ikon n="beranda-grid" u="22" />Beranda</a>
+    <a href="{{ route('wali.info', $belumKeuangan && ! $belumUmum ? ['tab' => 'keuangan'] : []) }}" class="{{ str_starts_with($r, 'wali.info') ? 'aktif' : '' }}">
+        <span class="ikon-titik"><x-ikon n="info" u="22" />@if($belumUmum + $belumKeuangan)<i class="titik-merah" aria-label="ada informasi baru"></i>@endif</span>Informasi</a>
+    <a href="{{ route('wali.profil') }}" class="{{ in_array($r, ['wali.profil', 'wali.password']) ? 'aktif' : '' }}"><x-ikon n="orang" u="22" />Profil</a>
 </nav>
 </body>
 </html>

@@ -59,9 +59,20 @@ class AuthController extends Controller
         return redirect()->route('wali.masuk');
     }
 
-    public function akun()
+    public function profil()
     {
-        return view('wali.akun', ['wali' => Auth::guard('wali')->user()]);
+        $wali = Auth::guard('wali')->user();
+
+        return view('wali.profil', [
+            'wali' => $wali,
+            'anak' => $wali->santri()->with('keanggotaanAktif.kelompok.ustadz')->get(),
+            'info' => \App\Services\PortalWali::infoBayar(),
+        ]);
+    }
+
+    public function formPassword()
+    {
+        return view('wali.password');
     }
 
     public function gantiPassword(Request $request)
@@ -73,6 +84,6 @@ class AuthController extends Controller
 
         Auth::guard('wali')->user()->update(['password' => $request->password]);
 
-        return redirect()->route('wali.akun')->with('ok', 'Password sudah diganti.');
+        return redirect()->route('wali.profil')->with('ok', 'Password sudah diganti.');
     }
 }

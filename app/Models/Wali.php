@@ -12,7 +12,7 @@ class Wali extends Authenticatable
 {
     protected $table = 'wali';
 
-    protected $fillable = ['nama', 'no_hp', 'password', 'aktif', 'terakhir_masuk'];
+    protected $fillable = ['nama', 'no_hp', 'password', 'aktif', 'terakhir_masuk', 'info_dibaca_pada', 'keuangan_dibaca_pada'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -24,6 +24,8 @@ class Wali extends Authenticatable
             'password' => 'hashed',
             'aktif' => 'boolean',
             'terakhir_masuk' => 'datetime',
+            'info_dibaca_pada' => 'datetime',
+            'keuangan_dibaca_pada' => 'datetime',
         ];
     }
 
@@ -67,7 +69,7 @@ class Wali extends Authenticatable
             ."Alamat: ".route('wali.masuk')."\n"
             ."No. HP: ".$this->no_tampil."\n"
             ."Password: {$password}\n\n"
-            ."Setelah masuk, ketuk \"Pasang aplikasi\" agar portal tersimpan di layar HP seperti aplikasi. Mohon ganti password di menu Akun.";
+            ."Setelah masuk, ketuk \"Pasang aplikasi\" agar portal tersimpan di layar HP seperti aplikasi. Mohon ganti password di menu Profil.";
 
         return 'https://wa.me/'.$this->no_hp.'?text='.rawurlencode($isi);
     }

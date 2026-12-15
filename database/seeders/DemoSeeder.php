@@ -102,6 +102,14 @@ class DemoSeeder extends Seeder
         $anak->each(fn ($s) => $s->update(['wa_wali' => '081200000000', 'nama_wali' => 'Bapak Abdullah']));
         $wali = \App\Models\Wali::create(['nama' => 'Bapak Abdullah', 'no_hp' => '081200000000', 'password' => $pw]);
         $wali->santri()->sync($anak->pluck('id'));
+        // Anak kedua menunggak SPP bulan ini, supaya kartu Total Tagihan terlihat.
+        if ($adik = $anak->values()->get(1)) {
+            $t = \App\Models\Tagihan::where('santri_id', $adik->id)->where('bulan', now()->format('Y-m'))->first();
+            if ($t) {
+                $t->pembayaran()->update(['dibatalkan' => true, 'alasan_batal' => 'Data contoh: tunggakan']);
+                $t->update(['status' => 'belum']);
+            }
+        }
         Pengumuman::firstOrCreate(['judul' => 'Pengambilan rapor semester'], [
             'isi' => "Rapor semester dibagikan Sabtu depan pukul 16.00 WITA di masjid. Mohon orang tua/wali hadir.",
             'sasaran' => 'wali', 'status' => 'terbit', 'terbit_pada' => now()->subHours(5),
